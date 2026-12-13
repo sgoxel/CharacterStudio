@@ -1740,6 +1740,35 @@ def mpfb_ribcage_weight(stock,pivots):
             ease((.099-x)/.036)*ease((front+.076)/.038))
 
 
+def _smooth_chest_fields(stock, triangles, lift, upper, ribs):
+    """Diffuse displacement weights over welded edges, never vertex positions."""
+    _, ix = np.unique(np.round(stock, 7), axis=0, return_inverse=True)
+    ix = ix.reshape(-1)
+    faces = ix[triangles]
+    edges = np.concatenate([faces[:, [0,1]], faces[:, [1,2]], faces[:, [2,0]]])
+    edges = np.unique(np.sort(edges, axis=1), axis=0)
+    edges = edges[edges[:,0] != edges[:,1]]
+    i, j = np.concatenate([edges, edges[:, ::-1]]).T
+    fields = np.zeros((int(ix.max())+1, 3))
+    np.maximum.at(fields, ix, np.column_stack((lift, upper, ribs)))
+    degree = np.bincount(i, minlength=len(fields))
+    # Carry the upper slope with the apex, easing into the ribcage.
+    fields[:,0] = np.maximum(fields[:,0], .42*fields[:,2])
+    for _ in range(10):
+        average = np.column_stack([np.bincount(i, weights=col[j], minlength=len(fields))
+                                   for col in fields.T]) / np.maximum(degree[:,None], 1)
+        fields += .55*(average-fields)
+    x = fields[:,0]
+    # C1 shoulder to an exactly rigid central region.
+    t = np.clip((x-.50)/.44, 0., 1.)
+    fields[:,0] = np.where(x < .50, x, .50+.44*t+.62*t*t-.56*t*t*t)
+    # Keep the upper controls off the rigid core and fade out trace weights.
+    fields[:,1:] *= np.clip((1.-fields[:,0:1])/.18, 0., 1.)
+    fade = np.clip((fields-.004)/.018, 0., 1.)
+    fields *= fade*fade*(3.-2.*fade)
+    return fields[ix].T
+
+
 def mpfb_chest_alignment(stock,raw,lift_mm,upper_mm,side_masks=None,rib_mm=0.):
     """Mesh-local, shape-preserving chest lift; upper depth is independently adjustable."""
     src,sbuf=glb_io.read_glb(stock); doc,blob=glb_io.read_glb(raw)
@@ -1752,7 +1781,9 @@ def mpfb_chest_alignment(stock,raw,lift_mm,upper_mm,side_masks=None,rib_mm=0.):
     V=glb_io.accessor(doc,blob,a['POSITION']); N=glb_io.accessor(doc,blob,a['NORMAL'])
     lift,upper,pivots=mpfb_chest_alignment_weights(S)
     ribs=mpfb_ribcage_weight(S,pivots)
-    t=m['indices'].reshape(-1,3); touched=(lift>0)|(upper>0)|(ribs>0)
+    t=m['indices'].reshape(-1,3)
+    lift,upper,ribs=_smooth_chest_fields(S,t,lift,upper,ribs)
+    touched=(lift>0)|(upper>0)|(ribs>0)
     def cross(v):
         q=v[t].astype(float)
         return np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0])
@@ -1763,7 +1794,7 @@ def mpfb_chest_alignment(stock,raw,lift_mm,upper_mm,side_masks=None,rib_mm=0.):
         new=cross(P); ar=np.linalg.norm(new,axis=1)
         ok=not np.any(local&(((old*new).sum(1)<=0)|(ar<.55*area)|(ar>1.8*area)))
         return P,new,ok
-    report={'status':'manual','lift_mm':lift_mm,'upper_depth_mm':upper_mm,'ribcage_lift_mm':rib_mm}
+    report={'field_version':'smooth_core_v2','status':'manual','lift_mm':lift_mm,'upper_depth_mm':upper_mm,'ribcage_lift_mm':rib_mm}
     if side_masks is not None:
         report.update(status='retained',reason='No trustworthy shape-preserving side-profile improvement')
         try:
