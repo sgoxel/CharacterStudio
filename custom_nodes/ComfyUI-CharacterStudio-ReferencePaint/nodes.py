@@ -13,6 +13,75 @@ from .front_voxel import CharacterStudioFrontVoxelPaint, CharacterStudioFrontVox
 FILE_TYPES = 'FILE_3D_GLB,FILE_3D'
 
 
+def _symmetric_body(template, fitted):
+    """Pair on the undeformed MPFB template, including duplicate UV vertices."""
+    from scipy.spatial import cKDTree
+    from . import glb_io
+    def unpack(data):
+        doc, buf = glb_io.read_glb(data)
+        g = glb_io.primitives(doc, buf)[0]
+        attrs = doc['meshes'][g['mesh']]['primitives'][g['primitive']]['attributes']
+        return doc, buf, attrs, g['indices'], glb_io.accessor(doc, buf, attrs['POSITION'])
+
+    _, _, _, faces, rest = unpack(template)
+    doc, buf, attrs, tri, pos = unpack(fitted)
+    if rest.shape != pos.shape or not np.array_equal(faces, tri):
+        raise ValueError('Stage 4 symmetry requires unchanged MPFB topology')
+    unique, weld = np.unique(rest.astype(float), axis=0, return_inverse=True)
+    weld = weld.reshape(-1)
+    height = np.ptp(unique[:, 1])
+    if not height > 0:
+        raise ValueError('Invalid MPFB template height')
+    # Local MPFB coordinates, before the scene registration transform.
+    mirror = np.array([-1., 1., 1.])
+    distance, partner = cKDTree(unique).query(unique * mirror)
+    depth = (unique[:, 1].max() - unique[:, 1]) / height
+    head = (depth < .145) & (abs(unique[:, 0]) < .085 * height)
+    body = ~head
+    matched = (partner[partner] == np.arange(len(unique))) & (distance < .003 * height)
+    if not np.all(matched[body]) or np.any(head[partner[body]]):
+        raise ValueError('Cannot safely mirror this MPFB template: unpaired body vertices')
+    count = np.bincount(weld)
+    mean = np.column_stack([np.bincount(weld, weights=v)/count for v in pos.T])
+    target = (mean + mean[partner]*mirror)*.5
+    use = body[weld]
+    result = pos.copy()
+    result[use] = target[weld[use]]
+    def cross(v):
+        a, b, c = v[tri].transpose(1, 0, 2).astype(float)
+        return np.cross(b-a, c-a)
+    old, new = cross(pos), cross(result)
+    area = np.linalg.norm(old, axis=1)
+    if not np.isfinite(result).all() or np.any((area > 1e-12) & (
+            ((old*new).sum(1) <= 0) | (np.linalg.norm(new, axis=1) < .1*area))):
+        raise ValueError('Stage 4 symmetry would fold or collapse a triangle')
+    normals = glb_io.accessor(doc, buf, attrs['NORMAL'])
+    affected = np.any(result != pos, axis=1)[tri].any(axis=1)
+    update = use & np.isin(weld, weld[tri[affected]])
+    sums = np.zeros_like(unique)
+    for corner in tri.T:
+        np.add.at(sums, weld[corner], new)
+    length = np.linalg.norm(sums, axis=1)
+    update &= length[weld] > 1e-12
+    ids = weld[update]
+    n = sums[ids]/length[ids, None]
+    normals[update] = n*np.where((n*normals[update]).sum(1)<0, -1., 1.)[:, None]
+    data = bytearray(buf)
+    for name, values in [('POSITION', result), ('NORMAL', normals)]:
+        acc = doc['accessors'][attrs[name]]
+        view = doc['bufferViews'][acc['bufferView']]
+        if acc['componentType'] != 5126 or acc['type'] != 'VEC3':
+            raise ValueError('Expected MPFB float32 vertex attributes')
+        start = view.get('byteOffset', 0) + acc.get('byteOffset', 0)
+        np.ndarray(values.shape, '<f4', data, start, (view.get('byteStride', 12), 4))[:] = values
+        if name == 'POSITION':
+            acc.update(min=values.min(0).tolist(), max=values.max(0).tolist())
+    return glb_io._write(doc, bytes(data), []), {
+        'mode': 'template_pair_average', 'body_vertices': int(use.sum()),
+        'head_vertices_preserved': int((~use).sum()),
+        'max_move': float(np.linalg.norm(result-pos, axis=1).max())}
+
+
 def _file_bytes(model):
     if (getattr(model, 'format', None) or 'glb') != 'glb':
         raise ValueError(f"A GLB model is needed, got {getattr(model, 'format', None)!r}")
@@ -301,6 +370,9 @@ class CharacterStudioReferencePaint:
                     else:
                         eye_fit={'status':'off','reason':'Manual fit, eye fit disabled, or no reference eye mask.'}
                     profile_receipt['native_eye_shape_fit']=eye_fit
+                if config.get('chest_bilateral_balance') == 'equal_weight_profiles':
+                    raw, profile_receipt['body_symmetry'] = _symmetric_body(original, raw)
+                    profile_receipt['depth_cm'] = paint_core.mpfb_body_depth(raw)
                 morph={'method':'native_mpfb_sliders','frozen_camera':config['camera'],
                         'body_profile':profile_receipt}
                 alignment_review,alignment_overlay=paint_core.mpfb_front_fit_review(
