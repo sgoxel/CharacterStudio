@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Character Studio v2</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/web/style.css?v=stage-output-width-1">
+  <script type="module" src="/web/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-name">Character Studio</span>
+      <span class="brand-version">v2</span>
+    </div>
+    <div class="comfy">
+      <div class="comfy-status">
+        <span id="comfy-pill" class="pill pill--idle" aria-live="polite">Checking&hellip;</span>
+        <span id="comfy-detail" class="comfy-detail"></span>
+      </div>
+      <button id="comfy-start" class="btn btn-primary" type="button" hidden>Start ComfyUI</button>
+      <button id="comfy-restart" class="btn" type="button" hidden>Restart ComfyUI</button>
+      <span id="comfy-restart-ask" class="restart-ask" hidden>
+        <span class="muted small">Restart?</span>
+        <button id="comfy-restart-yes" class="btn btn-danger btn-sm" type="button">Yes</button>
+        <button id="comfy-restart-no" class="btn btn-sm" type="button">No</button>
+      </span>
+    </div>
+  </header>
+
+  <section class="charbar" aria-label="Character">
+    <div class="charbar-current">
+      <span class="charbar-label">Character</span>
+      <span id="char-name" class="char-name is-empty">No character</span>
+      <span id="char-folder" class="mono small muted char-folder"></span>
+    </div>
+    <div class="charbar-group">
+      <label for="char-select" class="charbar-label">Open existing</label>
+      <select id="char-select" class="char-select" disabled>
+        <option value="">No characters yet</option>
+      </select>
+      <button id="char-open" class="btn" type="button" disabled>Open</button>
+    </div>
+    <form id="char-new" class="charbar-group charbar-new" novalidate>
+      <label for="char-new-name" class="charbar-label">New character</label>
+      <input id="char-new-name" class="char-name-input" type="text" maxlength="60" placeholder="Name" autocomplete="off" spellcheck="false">
+      <button id="char-create" class="btn btn-primary" type="submit">Create</button>
+    </form>
+    <p id="char-error" class="char-error" role="alert" hidden></p>
+  </section>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button id="tab-creation" class="tab" role="tab" type="button" aria-selected="true" aria-controls="panel-creation" data-tab="creation">Character Creation</button>
+    <button id="tab-clothes" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-creation" data-tab="clothes" tabindex="-1">Clothing Sets</button>
+    <button id="tab-armor" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-creation" data-tab="armor" tabindex="-1">Armor Sets</button>
+    <button id="tab-hair" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-creation" data-tab="hair" tabindex="-1">Hair Creation</button>
+    <button id="tab-headwear" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-creation" data-tab="headwear" tabindex="-1">Headwear</button>
+    <button id="tab-accessories" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-creation" data-tab="accessories" tabindex="-1">Accessories</button>
+    <button id="tab-tryon" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-creation" data-tab="tryon" tabindex="-1">Try On</button>
+    <button id="tab-export" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-creation" data-tab="export" tabindex="-1">Web Export</button>
+    <button id="tab-testing" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-creation" data-tab="testing" tabindex="-1">Testing</button>
+    <button id="tab-settings" class="tab" role="tab" type="button" aria-selected="false" aria-controls="panel-settings" data-tab="settings" tabindex="-1">Settings</button>
+  </nav>
+
+  <main class="content">
+    <section id="panel-creation" class="panel" role="tabpanel" aria-labelledby="tab-creation">
+      <div class="toolbar">
+        <div class="toolbar-info">
+          <div id="master-info" class="master-info"></div>
+          <div id="updated-info" class="muted small"></div>
+        </div>
+        <button id="refresh-btn" class="btn" type="button">Refresh</button>
+      </div>
+      <div id="product-bar">
+        <div class="product-choice"><label for="product-select">Create</label>
+          <select id="product-select"></select></div>
+        <div id="asset-name-choice" hidden><label for="asset-name">Asset name</label>
+          <input id="asset-name" type="text" maxlength="60" autocomplete="off" spellcheck="false"
+                 title="Used only for output file folders; does not change the workflow prompt."></div>
+        <div id="wardrobe-choice" hidden><label for="wardrobe-select">Clothing from</label>
+          <select id="wardrobe-select"></select></div>
+        <div class="product-context"><strong id="product-mode"></strong>
+          <span id="product-note"></span></div>
+        <button type="button" class="btn btn-sm" id="product-output">View final stage</button>
+      </div>
+      <div class="studio-layout">
+        <aside class="pipeline-sidebar" aria-label="Pipeline navigation">
+          <div class="pipeline-heading">Character pipeline</div>
+          <p id="pipeline-summary" class="small muted">Loading stages…</p>
+          <button id="focus-stage" class="btn btn-primary" type="button" disabled>Go to running stage</button>
+          <nav id="outfit-set-nav" aria-label="Full outfit set" hidden></nav>
+          <nav id="stage-nav" aria-label="Stages"></nav>
+          <div class="pipeline-tools">
+            <button id="expand-stages" class="btn btn-sm" type="button">Expand all</button>
+            <button id="collapse-stages" class="btn btn-sm" type="button">Collapse all</button>
+          </div>
+        </aside>
+        <div class="studio-main">
+      <div class="runbar">
+        <div class="runbar-actions">
+          <button id="run-all" class="btn btn-primary" type="button" disabled>Run all</button>
+          <button id="run-pause" class="btn" type="button" hidden>Pause</button>
+          <button id="run-stop" class="btn btn-danger" type="button" hidden>Stop all</button>
+          <button id="run-details-toggle" class="btn" type="button" aria-haspopup="dialog" aria-controls="run-history" hidden>Step details</button>
+        </div>
+        <p id="run-message" class="run-message" role="status" aria-live="polite"></p>
+        <div id="run-progress" class="run-progress" hidden>
+          <div class="run-progress-heading">
+            <div id="run-node" class="run-node"></div>
+            <div id="run-node-count" class="run-node-count" hidden></div>
+          </div>
+          <div id="run-progress-bar" class="run-progress-bar" role="progressbar" aria-label="Current ComfyUI node progress" aria-valuemin="0" aria-valuemax="100">
+            <div id="run-progress-fill" class="run-progress-fill"></div>
+            <span id="run-progress-percent" class="run-progress-percent"></span>
+          </div>
+          <div id="run-progress-detail" class="small muted"></div>
+        </div>
+      </div>
+      <details class="runbar advisor-queue" id="advisor-queue">
+        <summary>Advisor roster</summary>
+        <div class="runbar-actions">
+          <label for="advisor-mode">Batch mode</label>
+          <select id="advisor-mode">
+            <option value="missing">Create missing</option>
+            <option value="update">Update all (rebuild)</option>
+          </select>
+          <button id="advisor-start" class="btn btn-primary" type="button" disabled>Start</button>
+          <button id="advisor-pause" class="btn" type="button" disabled>Pause</button>
+          <button id="advisor-stop" class="btn btn-danger" type="button" disabled>Stop</button>
+        </div>
+        <p id="advisor-status" class="run-message" role="status" aria-live="polite">Checking the queue.</p>
+        <form id="advisor-editor" class="advisor-editor" hidden>
+          <label id="advisor-prompt-label" for="advisor-prompt">Character prompt</label>
+          <textarea id="advisor-prompt" maxlength="4000" rows="6" required aria-describedby="advisor-prompt-help"></textarea>
+          <p class="small muted" id="advisor-prompt-help">Applies to new batches. An existing batch keeps its original prompts.</p>
+          <div class="runbar-actions">
+            <button id="advisor-save-prompt" class="btn btn-primary" type="submit" disabled>Update prompt</button>
+            <button id="advisor-reset-prompt" class="btn" type="button" hidden>Reload saved prompt</button>
+            <span id="advisor-prompt-message" class="small" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+        <p id="advisor-list-note" class="small muted"></p>
+        <div class="advisor-table-wrap" tabindex="0" role="region" aria-label="Full Advisor character roster">
+          <table class="advisor-table">
+            <thead><tr><th scope="col">Character</th><th scope="col">Status</th><th scope="col">Date and time</th></tr></thead>
+            <tbody id="advisor-rows"></tbody>
+          </table>
+        </div>
+      </details>
+      <div id="creation-notice" class="notice" role="status" hidden></div>
+      <div id="stages" class="stages"></div>
+        </div>
+      </div>
+    </section>
+
+    <dialog id="run-history" class="run-history" aria-labelledby="run-history-title">
+      <div class="run-history-header">
+        <h2 id="run-history-title">Step details</h2>
+        <form method="dialog"><button class="btn" type="submit">Close</button></form>
+      </div>
+      <div id="run-steps" class="run-steps"></div>
+    </dialog>
+
+    <section id="panel-settings" class="panel" role="tabpanel" aria-labelledby="tab-settings" hidden>
+      <form id="settings-form" class="settings" novalidate>
+        <div class="settings-head">
+          <h2>Settings</h2>
+          <p class="muted">Saved to <span class="mono">settings/settings.json</span> in the Character Studio folder.</p>
+        </div>
+
+        <div class="field">
+          <label for="f-comfy_path">ComfyUI folder</label>
+          <input id="f-comfy_path" name="comfy_path" type="text" class="mono" autocomplete="off" spellcheck="false">
+          <p class="help">The ComfyUI install folder. It must contain <span class="mono">main.py</span>.</p>
+        </div>
+
+        <div class="field">
+          <label for="f-comfy_url">ComfyUI address</label>
+          <input id="f-comfy_url" name="comfy_url" type="text" class="mono" autocomplete="off" spellcheck="false">
+          <p class="help">Where ComfyUI listens, for example <span class="mono">http://127.0.0.1:8188</span>.</p>
+        </div>
+
+        <div class="field">
+          <label for="f-workflows_folder">Workflows folder</label>
+          <input id="f-workflows_folder" name="workflows_folder" type="text" class="mono" autocomplete="off" spellcheck="false">
+          <p class="help">Folder with the stage workflows. A relative path starts from the Character Studio folder.</p>
+        </div>
+
+        <div class="field">
+          <label for="f-master_workflow">Master workflow</label>
+          <input id="f-master_workflow" name="master_workflow" type="text" class="mono" autocomplete="off" spellcheck="false">
+          <p class="help">File name of the master workflow. Its stages are read from files named <span class="mono">&lt;name&gt;_Stage001.json</span> and so on.</p>
+        </div>
+
+        <div class="field">
+          <label for="f-port">Server port</label>
+          <input id="f-port" name="port" type="text" inputmode="numeric" class="mono" autocomplete="off" spellcheck="false">
+          <p class="help">Port for this server, 1024 to 65535. A new port takes effect after the server restarts.</p>
+        </div>
+
+        <div class="form-actions">
+          <button id="settings-save" class="btn btn-primary" type="submit">Save</button>
+          <span id="settings-status" class="status" role="status"></span>
+        </div>
+        <p id="settings-note" class="settings-note" hidden></p>
+      </form>
+      <form id="stage1-depth-form" class="settings">
+        <div class="settings-head">
+          <h2>Stage 1 generation</h2>
+          <p class="muted">Saved in the Character Creation workflow JSON and shared by all characters.</p>
+        </div>
+        <div class="field">
+          <label for="stage1-zimage-model">Z-Image model</label>
+          <select id="stage1-zimage-model" name="model" class="mono"></select>
+          <p class="help">Installed Z-Image Turbo checkpoints listed by ComfyUI. The existing Turbo Depth ControlNet is kept.</p>
+        </div>
+        <div class="field">
+          <label for="stage1-depth-strength">Depth ControlNet Strength</label>
+          <input id="stage1-depth-strength" name="strength" type="number" min="0" max="10" step="0.01" required>
+        </div>
+        <div class="field">
+          <label for="stage1-depth-start">Start</label>
+          <input id="stage1-depth-start" name="start_percent" type="number" min="0" max="1" step="0.001" required>
+        </div>
+        <div class="field">
+          <label for="stage1-depth-end">End</label>
+          <input id="stage1-depth-end" name="end_percent" type="number" min="0" max="1" step="0.001" required>
+        </div>
+        <div class="form-actions">
+          <button id="stage1-depth-save" class="btn btn-primary" type="submit" disabled>Save Stage 1 settings</button>
+          <span id="stage1-depth-status" class="status" role="status"></span>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <div id="overlay" class="overlay" hidden role="dialog" aria-modal="true" aria-label="Full-size view" tabindex="-1">
+    <figure class="overlay-figure">
+      <img id="overlay-img" class="overlay-img" alt="">
+      <div id="overlay-3d" class="overlay-3d" hidden></div>
+      <figcaption id="overlay-caption" class="overlay-caption"></figcaption>
+    </figure>
+    <button id="overlay-close" class="btn overlay-close" type="button">Close</button>
+  </div>
+</body>
+</html>

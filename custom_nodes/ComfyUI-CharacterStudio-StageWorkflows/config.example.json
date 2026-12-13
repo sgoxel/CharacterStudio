@@ -1,0 +1,15 @@
+{
+  "masters": [
+    "__STUDIO_ROOT__/comfyui_workflows/Character_Creation_v12.json",
+    "__STUDIO_ROOT__/comfyui_workflows/Character_Base_v12.json",
+    "__STUDIO_ROOT__/comfyui_workflows/Clothing_Sets_v12.json",
+    "__STUDIO_ROOT__/comfyui_workflows/Armor_Sets_v12.json",
+    "__STUDIO_ROOT__/comfyui_workflows/Headwear_and_Hair_v12.json",
+    "__STUDIO_ROOT__/comfyui_workflows/Accessories_v12.json",
+    "__STUDIO_ROOT__/comfyui_workflows/Try_On_v12.json",
+    "__STUDIO_ROOT__/comfyui_workflows/Web_Export_v12.json",
+    "__STUDIO_ROOT__/comfyui_workflows/Hair_Creation_v12.json"
+  ],
+  "move": [],
+  "check_seconds": 2
+}

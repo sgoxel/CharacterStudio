@@ -1,0 +1,2036 @@
+{
+  "id": "71501a9d-edf5-5516-b62e-3bc519137dc3",
+  "revision": 0,
+  "last_node_id": 131003,
+  "last_link_id": 138201,
+  "nodes": [
+    {
+      "type": "CharacterStudioRigHumanoid",
+      "title": "Bind intact body and keep separate hair on head bone",
+      "pos": [
+        470,
+        68590
+      ],
+      "size": [
+        400,
+        210
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CharacterStudioRigHumanoid"
+      },
+      "widgets_values": [
+        1.89,
+        false,
+        "__BLENDER_EXE__",
+        true
+      ],
+      "widgets_values_named": {
+        "height_m": 1.89,
+        "rescale_meters": false,
+        "portable_blender_path": "__BLENDER_EXE__",
+        "modular_binding": true
+      },
+      "inputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "link": 138197
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D_GLB",
+          "links": [
+            8198
+          ]
+        },
+        {
+          "name": "portable_fbx",
+          "type": "FILE_3D_FBX",
+          "links": null
+        }
+      ],
+      "id": 3158,
+      "order": 1101
+    },
+    {
+      "type": "CharacterStudioRigHumanoid",
+      "title": "Build close-fit tunic and trousers from the selected character's painted assets",
+      "pos": [
+        950,
+        68600
+      ],
+      "size": [
+        400,
+        210
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CharacterStudioRigHumanoid"
+      },
+      "widgets_values": [
+        1.89,
+        false,
+        "__BLENDER_EXE__",
+        true,
+        "dress_generated",
+        "{\"refine_weights\":true,\"tunic_drop\":0.085,\"arm_clearance_m\":0.019,\"section_fit\":true,\"layer_clearance_m\":0.022,\"sleeve_sections\":true,\"sleeve_section_clearance_m\":0.015,\"rear_shoulder_clearance\":true,\"cuff_fit_scale\":0.5,\"sleeve_inner_m\":0.145,\"mpfb_collision_clearance\":true,\"mpfb_collar_shape\":true,\"mpfb_micro_coverage\":true,\"mpfb_follow_hem\":true,\"hem_motion_ease\":0.027,\"mpfb_pose_collision_ease\":true,\"mpfb_articulated_hem\":true,\"mixamo_review\":[{\"file\":\"__STUDIO_ROOT__\\\\web\\\\animations\\\\basic-locomotion\\\\female\\\\walking.json\",\"sample\":0.27},{\"file\":\"__STUDIO_ROOT__\\\\web\\\\animations\\\\basic-locomotion\\\\female\\\\running.json\",\"sample\":0.72},{\"file\":\"__STUDIO_ROOT__\\\\web\\\\animations\\\\action-adventure\\\\crouched-sneaking-left.json\",\"sample\":0.5},{\"file\":\"__STUDIO_ROOT__\\\\web\\\\animations\\\\action-adventure\\\\jumping-up.json\",\"sample\":0.45}],\"pose_spacing_m\":1.04,\"tailored_shell\":true,\"tailored_covered_skin\":true,\"tailored_coverage_edge_m\":0.007,\"support_chest\":true}"
+      ],
+      "widgets_values_named": {
+        "height_m": 1.89,
+        "rescale_meters": false,
+        "portable_blender_path": "__BLENDER_EXE__",
+        "modular_binding": true,
+        "wardrobe_mode": "dress_generated",
+        "wardrobe_config": "{\"refine_weights\":true,\"tunic_drop\":0.085,\"arm_clearance_m\":0.019,\"section_fit\":true,\"layer_clearance_m\":0.022,\"sleeve_sections\":true,\"sleeve_section_clearance_m\":0.015,\"rear_shoulder_clearance\":true,\"cuff_fit_scale\":0.5,\"sleeve_inner_m\":0.145,\"mpfb_collision_clearance\":true,\"mpfb_collar_shape\":true,\"mpfb_micro_coverage\":true,\"mpfb_follow_hem\":true,\"hem_motion_ease\":0.027,\"mpfb_pose_collision_ease\":true,\"mpfb_articulated_hem\":true,\"mixamo_review\":[{\"file\":\"__STUDIO_ROOT__\\\\web\\\\animations\\\\basic-locomotion\\\\female\\\\walking.json\",\"sample\":0.27},{\"file\":\"__STUDIO_ROOT__\\\\web\\\\animations\\\\basic-locomotion\\\\female\\\\running.json\",\"sample\":0.72},{\"file\":\"__STUDIO_ROOT__\\\\web\\\\animations\\\\action-adventure\\\\crouched-sneaking-left.json\",\"sample\":0.5},{\"file\":\"__STUDIO_ROOT__\\\\web\\\\animations\\\\action-adventure\\\\jumping-up.json\",\"sample\":0.45}],\"pose_spacing_m\":1.04,\"tailored_shell\":true,\"tailored_covered_skin\":true,\"tailored_coverage_edge_m\":0.007,\"support_chest\":true}"
+      },
+      "inputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "link": 8198
+        },
+        {
+          "name": "generated_top",
+          "type": "FILE_3D",
+          "link": 138199
+        },
+        {
+          "name": "generated_trousers",
+          "type": "FILE_3D",
+          "link": 138200
+        },
+        {
+          "name": "generated_boot",
+          "type": "FILE_3D",
+          "link": 138201
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D_GLB",
+          "links": [
+            8202,
+            8203
+          ]
+        },
+        {
+          "name": "portable_fbx",
+          "type": "FILE_3D_FBX",
+          "links": null
+        }
+      ],
+      "id": 3159,
+      "order": 1102
+    },
+    {
+      "id": 3160,
+      "type": "Save3DAdvanced",
+      "pos": [
+        1570,
+        68600
+      ],
+      "size": [
+        345,
+        205
+      ],
+      "flags": {},
+      "order": 1103,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_FBX,FILE_3D_OBJ,FILE_3D_STL,FILE_3D_USDZ,FILE_3D",
+          "link": 8202
+        },
+        {
+          "name": "model_3d_info",
+          "shape": 7,
+          "type": "LOAD3D_MODEL_INFO",
+          "link": null
+        },
+        {
+          "name": "camera_info",
+          "shape": 7,
+          "type": "LOAD3D_CAMERA",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": [
+            8217
+          ]
+        },
+        {
+          "name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "links": null
+        },
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": null
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "title": "OUTPUT : Dressed MPFB rest-pose master",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1",
+        "Node name for S&R": "Save3DAdvanced",
+        "Camera Config": {
+          "cameraType": "perspective",
+          "fov": 35,
+          "state": {
+            "position": {
+              "x": 10,
+              "y": 10,
+              "z": 10.000000000000002
+            },
+            "target": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "zoom": 1,
+            "cameraType": "perspective",
+            "quaternion": {
+              "x": -0.2798481423331213,
+              "y": 0.3647051996310008,
+              "z": 0.11591689595929511,
+              "w": 0.8804762392171493
+            },
+            "fov": 35,
+            "aspect": 1,
+            "near": 0.01,
+            "far": 10000,
+            "frustum": {
+              "left": -5,
+              "right": 5,
+              "top": 5,
+              "bottom": -5
+            }
+          }
+        }
+      },
+      "widgets_values": [
+        "3d/CharacterStudio/V10/clean/31/MPFB_Dressed_Rest_Master",
+        "",
+        1024,
+        1024
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/CharacterStudio/V10/clean/31/MPFB_Dressed_Rest_Master",
+        "viewport_state": "",
+        "width": 1024,
+        "height": 1024
+      }
+    },
+    {
+      "id": 3161,
+      "type": "CharacterStudioMeshViews",
+      "title": "Blender multi-material views | MPFB_Dressed_Fit",
+      "pos": [
+        1600,
+        68835
+      ],
+      "size": [
+        450,
+        270
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 1104,
+      "properties": {
+        "Node name for S&R": "CharacterStudioMeshViews"
+      },
+      "inputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D_GLB",
+          "link": 8203
+        }
+      ],
+      "outputs": [
+        {
+          "name": "front",
+          "type": "IMAGE",
+          "links": [
+            8204
+          ]
+        },
+        {
+          "name": "left",
+          "type": "IMAGE",
+          "links": [
+            8205
+          ]
+        },
+        {
+          "name": "back",
+          "type": "IMAGE",
+          "links": [
+            8206
+          ]
+        },
+        {
+          "name": "right",
+          "type": "IMAGE",
+          "links": [
+            8207
+          ]
+        },
+        {
+          "name": "render_info",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        2048,
+        0.07,
+        1,
+        "__BLENDER_EXE__",
+        65.0,
+        true
+      ],
+      "widgets_values_named": {
+        "resolution": 2048,
+        "padding": 0.07,
+        "supersample": 1,
+        "side_yaw": 65.0,
+        "blender_path": "__BLENDER_EXE__",
+        "ruler_overlay": true
+      }
+    },
+    {
+      "id": 3162,
+      "type": "SaveImageAdvanced",
+      "pos": [
+        2000,
+        69195
+      ],
+      "size": [
+        345,
+        205
+      ],
+      "flags": {},
+      "order": 1105,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 8204
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "OUTPUT : Front MPFB_Dressed_Fit",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.37.0",
+        "Node name for S&R": "SaveImageAdvanced",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.7",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "3d/CharacterStudio/V10/clean/31/MPFB_Dressed_Fit_Front",
+        "png",
+        "8-bit",
+        "sRGB"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/CharacterStudio/V10/clean/31/MPFB_Dressed_Fit_Front",
+        "format": "png",
+        "format.bit_depth": "8-bit",
+        "format.input_color_space": "sRGB"
+      }
+    },
+    {
+      "id": 3163,
+      "type": "SaveImageAdvanced",
+      "pos": [
+        2355,
+        69195
+      ],
+      "size": [
+        345,
+        205
+      ],
+      "flags": {},
+      "order": 1106,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 8205
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "OUTPUT : Left65 MPFB_Dressed_Fit",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.37.0",
+        "Node name for S&R": "SaveImageAdvanced",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.7",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "3d/CharacterStudio/V10/clean/31/MPFB_Dressed_Fit_Left65",
+        "png",
+        "8-bit",
+        "sRGB"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/CharacterStudio/V10/clean/31/MPFB_Dressed_Fit_Left65",
+        "format": "png",
+        "format.bit_depth": "8-bit",
+        "format.input_color_space": "sRGB"
+      }
+    },
+    {
+      "id": 3164,
+      "type": "SaveImageAdvanced",
+      "pos": [
+        2710,
+        69195
+      ],
+      "size": [
+        345,
+        205
+      ],
+      "flags": {},
+      "order": 1107,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 8206
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "OUTPUT : Back MPFB_Dressed_Fit",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.37.0",
+        "Node name for S&R": "SaveImageAdvanced",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.7",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "3d/CharacterStudio/V10/clean/31/MPFB_Dressed_Fit_Back",
+        "png",
+        "8-bit",
+        "sRGB"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/CharacterStudio/V10/clean/31/MPFB_Dressed_Fit_Back",
+        "format": "png",
+        "format.bit_depth": "8-bit",
+        "format.input_color_space": "sRGB"
+      }
+    },
+    {
+      "id": 3165,
+      "type": "SaveImageAdvanced",
+      "pos": [
+        3065,
+        69195
+      ],
+      "size": [
+        345,
+        205
+      ],
+      "flags": {},
+      "order": 1108,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 8207
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "OUTPUT : Right65 MPFB_Dressed_Fit",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.37.0",
+        "Node name for S&R": "SaveImageAdvanced",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.7",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "3d/CharacterStudio/V10/clean/31/MPFB_Dressed_Fit_Right65",
+        "png",
+        "8-bit",
+        "sRGB"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/CharacterStudio/V10/clean/31/MPFB_Dressed_Fit_Right65",
+        "format": "png",
+        "format.bit_depth": "8-bit",
+        "format.input_color_space": "sRGB"
+      }
+    },
+    {
+      "type": "CharacterStudioRigHumanoid",
+      "title": "Export PlayCanvas character with the four Mixamo QA clips",
+      "pos": [
+        465,
+        73400
+      ],
+      "size": [
+        400,
+        210
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CharacterStudioRigHumanoid"
+      },
+      "widgets_values": [
+        1.89,
+        false,
+        "__BLENDER_EXE__",
+        true,
+        "poses",
+        "{\"animated_export\":true,\"web_target\":true,\"ground_soles\":true,\"compact_base_colors\":true,\"mixamo_review\":[{\"file\":\"__STUDIO_ROOT__\\\\web\\\\animations\\\\basic-locomotion\\\\female\\\\walking.json\",\"sample\":0.27},{\"file\":\"__STUDIO_ROOT__\\\\web\\\\animations\\\\basic-locomotion\\\\female\\\\running.json\",\"sample\":0.72},{\"file\":\"__STUDIO_ROOT__\\\\web\\\\animations\\\\action-adventure\\\\crouched-sneaking-left.json\",\"sample\":0.5},{\"file\":\"__STUDIO_ROOT__\\\\web\\\\animations\\\\action-adventure\\\\jumping-up.json\",\"sample\":0.45}],\"pose_spacing_m\":1.04,\"support_chest\":true,\"hand_clearance_degrees\":9,\"neck_share\":0.6}"
+      ],
+      "widgets_values_named": {
+        "height_m": 1.89,
+        "rescale_meters": false,
+        "portable_blender_path": "__BLENDER_EXE__",
+        "modular_binding": true,
+        "wardrobe_mode": "poses",
+        "wardrobe_config": "{\"animated_export\":true,\"web_target\":true,\"ground_soles\":true,\"compact_base_colors\":true,\"mixamo_review\":[{\"file\":\"__STUDIO_ROOT__\\\\web\\\\animations\\\\basic-locomotion\\\\female\\\\walking.json\",\"sample\":0.27},{\"file\":\"__STUDIO_ROOT__\\\\web\\\\animations\\\\basic-locomotion\\\\female\\\\running.json\",\"sample\":0.72},{\"file\":\"__STUDIO_ROOT__\\\\web\\\\animations\\\\action-adventure\\\\crouched-sneaking-left.json\",\"sample\":0.5},{\"file\":\"__STUDIO_ROOT__\\\\web\\\\animations\\\\action-adventure\\\\jumping-up.json\",\"sample\":0.45}],\"pose_spacing_m\":1.04,\"support_chest\":true,\"hand_clearance_degrees\":9,\"neck_share\":0.6}"
+      },
+      "inputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "link": 8217
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D_GLB",
+          "links": [
+            8218,
+            8224
+          ]
+        },
+        {
+          "name": "portable_fbx",
+          "type": "FILE_3D_FBX",
+          "links": null
+        }
+      ],
+      "id": 3178,
+      "order": 3500
+    },
+    {
+      "id": 3179,
+      "type": "Save3DAdvanced",
+      "pos": [
+        925,
+        73400
+      ],
+      "size": [
+        345,
+        205
+      ],
+      "flags": {},
+      "order": 3501,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_FBX,FILE_3D_OBJ,FILE_3D_STL,FILE_3D_USDZ,FILE_3D",
+          "link": 8218
+        },
+        {
+          "name": "model_3d_info",
+          "shape": 7,
+          "type": "LOAD3D_MODEL_INFO",
+          "link": null
+        },
+        {
+          "name": "camera_info",
+          "shape": 7,
+          "type": "LOAD3D_CAMERA",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": null
+        },
+        {
+          "name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "links": null
+        },
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": null
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "title": "OUTPUT : Skinned web GLB with animation",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1",
+        "Node name for S&R": "Save3DAdvanced",
+        "Camera Config": {
+          "cameraType": "perspective",
+          "fov": 35,
+          "state": {
+            "position": {
+              "x": 10,
+              "y": 10,
+              "z": 10.000000000000002
+            },
+            "target": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "zoom": 1,
+            "cameraType": "perspective",
+            "quaternion": {
+              "x": -0.2798481423331213,
+              "y": 0.3647051996310008,
+              "z": 0.11591689595929511,
+              "w": 0.8804762392171493
+            },
+            "fov": 35,
+            "aspect": 1,
+            "near": 0.01,
+            "far": 10000,
+            "frustum": {
+              "left": -5,
+              "right": 5,
+              "top": 5,
+              "bottom": -5
+            }
+          }
+        }
+      },
+      "widgets_values": [
+        "3d/CharacterStudio/V10/clean/34/MPFB_Dressed_PlayCanvas_Web",
+        "",
+        1024,
+        1024
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/CharacterStudio/V10/clean/34/MPFB_Dressed_PlayCanvas_Web",
+        "viewport_state": "",
+        "width": 1024,
+        "height": 1024
+      }
+    },
+    {
+      "id": 3185,
+      "type": "CharacterStudioMeshViews",
+      "title": "Blender multi-material views | MPFB_PlayCanvas_Web_Review",
+      "pos": [
+        1600,
+        73635
+      ],
+      "size": [
+        450,
+        270
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 3507,
+      "properties": {
+        "Node name for S&R": "CharacterStudioMeshViews"
+      },
+      "inputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D_GLB",
+          "link": 8224
+        }
+      ],
+      "outputs": [
+        {
+          "name": "front",
+          "type": "IMAGE",
+          "links": [
+            8225
+          ]
+        },
+        {
+          "name": "left",
+          "type": "IMAGE",
+          "links": [
+            8226
+          ]
+        },
+        {
+          "name": "back",
+          "type": "IMAGE",
+          "links": [
+            8227
+          ]
+        },
+        {
+          "name": "right",
+          "type": "IMAGE",
+          "links": [
+            8228
+          ]
+        },
+        {
+          "name": "render_info",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        2048,
+        0.07,
+        1,
+        "__BLENDER_EXE__",
+        65.0,
+        true
+      ],
+      "widgets_values_named": {
+        "resolution": 2048,
+        "padding": 0.07,
+        "supersample": 1,
+        "side_yaw": 65.0,
+        "blender_path": "__BLENDER_EXE__",
+        "ruler_overlay": true
+      }
+    },
+    {
+      "id": 3186,
+      "type": "SaveImageAdvanced",
+      "pos": [
+        2000,
+        73995
+      ],
+      "size": [
+        345,
+        205
+      ],
+      "flags": {},
+      "order": 3508,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 8225
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "OUTPUT : Front MPFB_PlayCanvas_Web_Review",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.37.0",
+        "Node name for S&R": "SaveImageAdvanced",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.7",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "3d/CharacterStudio/V10/clean/34/MPFB_PlayCanvas_Web_Review_Front",
+        "png",
+        "8-bit",
+        "sRGB"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/CharacterStudio/V10/clean/34/MPFB_PlayCanvas_Web_Review_Front",
+        "format": "png",
+        "format.bit_depth": "8-bit",
+        "format.input_color_space": "sRGB"
+      }
+    },
+    {
+      "id": 3187,
+      "type": "SaveImageAdvanced",
+      "pos": [
+        2355,
+        73995
+      ],
+      "size": [
+        345,
+        205
+      ],
+      "flags": {},
+      "order": 3509,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 8226
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "OUTPUT : Left65 MPFB_PlayCanvas_Web_Review",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.37.0",
+        "Node name for S&R": "SaveImageAdvanced",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.7",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "3d/CharacterStudio/V10/clean/34/MPFB_PlayCanvas_Web_Review_Left65",
+        "png",
+        "8-bit",
+        "sRGB"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/CharacterStudio/V10/clean/34/MPFB_PlayCanvas_Web_Review_Left65",
+        "format": "png",
+        "format.bit_depth": "8-bit",
+        "format.input_color_space": "sRGB"
+      }
+    },
+    {
+      "id": 3188,
+      "type": "SaveImageAdvanced",
+      "pos": [
+        2710,
+        73995
+      ],
+      "size": [
+        345,
+        205
+      ],
+      "flags": {},
+      "order": 3510,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 8227
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "OUTPUT : Back MPFB_PlayCanvas_Web_Review",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.37.0",
+        "Node name for S&R": "SaveImageAdvanced",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.7",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "3d/CharacterStudio/V10/clean/34/MPFB_PlayCanvas_Web_Review_Back",
+        "png",
+        "8-bit",
+        "sRGB"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/CharacterStudio/V10/clean/34/MPFB_PlayCanvas_Web_Review_Back",
+        "format": "png",
+        "format.bit_depth": "8-bit",
+        "format.input_color_space": "sRGB"
+      }
+    },
+    {
+      "id": 3189,
+      "type": "SaveImageAdvanced",
+      "pos": [
+        3065,
+        73995
+      ],
+      "size": [
+        345,
+        205
+      ],
+      "flags": {},
+      "order": 3511,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 8228
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "OUTPUT : Right65 MPFB_PlayCanvas_Web_Review",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.37.0",
+        "Node name for S&R": "SaveImageAdvanced",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.7",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "3d/CharacterStudio/V10/clean/34/MPFB_PlayCanvas_Web_Review_Right65",
+        "png",
+        "8-bit",
+        "sRGB"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/CharacterStudio/V10/clean/34/MPFB_PlayCanvas_Web_Review_Right65",
+        "format": "png",
+        "format.bit_depth": "8-bit",
+        "format.input_color_space": "sRGB"
+      }
+    },
+    {
+      "type": "CharacterStudioRigHumanoid",
+      "title": "Optimize only selected equipment on the exact animated GLB",
+      "pos": [
+        465,
+        290345
+      ],
+      "size": [
+        400,
+        210
+      ],
+      "flags": {},
+      "mode": 0,
+      "properties": {
+        "Node name for S&R": "CharacterStudioRigHumanoid"
+      },
+      "widgets_values": [
+        1.89,
+        false,
+        "__BLENDER_EXE__",
+        true,
+        "equipped_web",
+        "{\"part_budgets\":{\"Ranger Leather Jacket\":6100,\"MPFB Hair Cap\":3750,\"Leather Shoes L\":1300,\"Leather Shoes R\":1300},\"normal_jpeg\":92,\"normal_max_p95_deg\":7.0}"
+      ],
+      "widgets_values_named": {
+        "height_m": 1.89,
+        "rescale_meters": false,
+        "portable_blender_path": "__BLENDER_EXE__",
+        "modular_binding": true,
+        "wardrobe_mode": "equipped_web",
+        "wardrobe_config": "{\"part_budgets\":{\"Ranger Leather Jacket\":6100,\"MPFB Hair Cap\":3750,\"Leather Shoes L\":1300,\"Leather Shoes R\":1300},\"normal_jpeg\":92,\"normal_max_p95_deg\":7.0}"
+      },
+      "inputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "link": 12095
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D_GLB",
+          "links": [
+            12089,
+            12090
+          ]
+        },
+        {
+          "name": "portable_fbx",
+          "type": "FILE_3D_FBX",
+          "links": null
+        }
+      ],
+      "id": 6972,
+      "order": 3500
+    },
+    {
+      "id": 6973,
+      "type": "Save3DAdvanced",
+      "pos": [
+        925,
+        290345
+      ],
+      "size": [
+        345,
+        205
+      ],
+      "flags": {},
+      "order": 8301,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D_GLB,FILE_3D_GLTF,FILE_3D_FBX,FILE_3D_OBJ,FILE_3D_STL,FILE_3D_USDZ,FILE_3D",
+          "link": 12089
+        },
+        {
+          "name": "model_3d_info",
+          "shape": 7,
+          "type": "LOAD3D_MODEL_INFO",
+          "link": null
+        },
+        {
+          "name": "camera_info",
+          "shape": 7,
+          "type": "LOAD3D_CAMERA",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": null
+        },
+        {
+          "name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "links": null
+        },
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": null
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "title": "OUTPUT : Ranger_Equipped_Web",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.42.1",
+        "Node name for S&R": "Save3DAdvanced",
+        "Camera Config": {
+          "cameraType": "perspective",
+          "fov": 35,
+          "state": {
+            "position": {
+              "x": 10,
+              "y": 10,
+              "z": 10.000000000000002
+            },
+            "target": {
+              "x": 0,
+              "y": 0,
+              "z": 0
+            },
+            "zoom": 1,
+            "cameraType": "perspective",
+            "quaternion": {
+              "x": -0.2798481423331213,
+              "y": 0.3647051996310008,
+              "z": 0.11591689595929511,
+              "w": 0.8804762392171493
+            },
+            "fov": 35,
+            "aspect": 1,
+            "near": 0.01,
+            "far": 10000,
+            "frustum": {
+              "left": -5,
+              "right": 5,
+              "top": 5,
+              "bottom": -5
+            }
+          }
+        }
+      },
+      "widgets_values": [
+        "3d/CharacterStudio/V11/115/Ranger_Equipped_Web",
+        "",
+        1024,
+        1024
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/CharacterStudio/V11/115/Ranger_Equipped_Web",
+        "viewport_state": "",
+        "width": 1024,
+        "height": 1024
+      }
+    },
+    {
+      "id": 6974,
+      "type": "CharacterStudioMeshViews",
+      "title": "Actual four-view headwear fit with centimeter rulers",
+      "pos": [
+        1600,
+        290580
+      ],
+      "size": [
+        450,
+        270
+      ],
+      "flags": {},
+      "mode": 0,
+      "order": 8302,
+      "properties": {
+        "Node name for S&R": "CharacterStudioMeshViews"
+      },
+      "inputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D_GLB",
+          "link": 12090
+        }
+      ],
+      "outputs": [
+        {
+          "name": "front",
+          "type": "IMAGE",
+          "links": [
+            12091
+          ]
+        },
+        {
+          "name": "left",
+          "type": "IMAGE",
+          "links": [
+            12092
+          ]
+        },
+        {
+          "name": "back",
+          "type": "IMAGE",
+          "links": [
+            12093
+          ]
+        },
+        {
+          "name": "right",
+          "type": "IMAGE",
+          "links": [
+            12094
+          ]
+        },
+        {
+          "name": "render_info",
+          "type": "STRING",
+          "links": null
+        }
+      ],
+      "widgets_values": [
+        1536,
+        0.07,
+        1,
+        "__BLENDER_EXE__",
+        60.0,
+        true,
+        false
+      ],
+      "widgets_values_named": {
+        "resolution": 1536,
+        "padding": 0.07,
+        "supersample": 1,
+        "side_yaw": 60.0,
+        "blender_path": "__BLENDER_EXE__",
+        "ruler_overlay": true,
+        "material_preview": false
+      }
+    },
+    {
+      "id": 6975,
+      "type": "SaveImageAdvanced",
+      "pos": [
+        2000,
+        290940
+      ],
+      "size": [
+        345,
+        205
+      ],
+      "flags": {},
+      "order": 8303,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 12091
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "OUTPUT : Ranger_Equipped_Web_Front",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.37.0",
+        "Node name for S&R": "SaveImageAdvanced",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.7",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "3d/CharacterStudio/V11/115/Ranger_Equipped_Web_Front",
+        "png",
+        "8-bit",
+        "sRGB"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/CharacterStudio/V11/115/Ranger_Equipped_Web_Front",
+        "format": "png",
+        "format.bit_depth": "8-bit",
+        "format.input_color_space": "sRGB"
+      }
+    },
+    {
+      "id": 6976,
+      "type": "SaveImageAdvanced",
+      "pos": [
+        2355,
+        290940
+      ],
+      "size": [
+        345,
+        205
+      ],
+      "flags": {},
+      "order": 8304,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 12092
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "OUTPUT : Ranger_Equipped_Web_Left60",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.37.0",
+        "Node name for S&R": "SaveImageAdvanced",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.7",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "3d/CharacterStudio/V11/115/Ranger_Equipped_Web_Left60",
+        "png",
+        "8-bit",
+        "sRGB"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/CharacterStudio/V11/115/Ranger_Equipped_Web_Left60",
+        "format": "png",
+        "format.bit_depth": "8-bit",
+        "format.input_color_space": "sRGB"
+      }
+    },
+    {
+      "id": 6977,
+      "type": "SaveImageAdvanced",
+      "pos": [
+        2710,
+        290940
+      ],
+      "size": [
+        345,
+        205
+      ],
+      "flags": {},
+      "order": 8305,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 12093
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "OUTPUT : Ranger_Equipped_Web_Back",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.37.0",
+        "Node name for S&R": "SaveImageAdvanced",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.7",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "3d/CharacterStudio/V11/115/Ranger_Equipped_Web_Back",
+        "png",
+        "8-bit",
+        "sRGB"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/CharacterStudio/V11/115/Ranger_Equipped_Web_Back",
+        "format": "png",
+        "format.bit_depth": "8-bit",
+        "format.input_color_space": "sRGB"
+      }
+    },
+    {
+      "id": 6978,
+      "type": "SaveImageAdvanced",
+      "pos": [
+        3065,
+        290940
+      ],
+      "size": [
+        345,
+        205
+      ],
+      "flags": {},
+      "order": 8306,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 12094
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "title": "OUTPUT : Ranger_Equipped_Web_Right60",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.37.0",
+        "Node name for S&R": "SaveImageAdvanced",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.7",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "3d/CharacterStudio/V11/115/Ranger_Equipped_Web_Right60",
+        "png",
+        "8-bit",
+        "sRGB"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/CharacterStudio/V11/115/Ranger_Equipped_Web_Right60",
+        "format": "png",
+        "format.bit_depth": "8-bit",
+        "format.input_color_space": "sRGB"
+      }
+    },
+    {
+      "id": 6979,
+      "pos": [
+        -15,
+        290345
+      ],
+      "flags": {},
+      "order": 8307,
+      "mode": 0,
+      "title": "INPUT : Exact verified Ranger with removable hood",
+      "type": "Load3DAdvanced",
+      "size": [
+        400,
+        450
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": [
+            12095
+          ]
+        },
+        {
+          "name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "links": null
+        },
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": null
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "Load3DAdvanced"
+      },
+      "widgets_values": [
+        "3d/CharacterStudio-v2/20261203_Modular_Female_v10_Clean_Run/Ranger_Cloth_Hood_Jacket_Fit_Review_00001.glb",
+        {},
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": 131000,
+      "pos": [
+        -390,
+        68535
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "title": "INPUT : Intact MPFB With Fitted Hair",
+      "type": "Load3DAdvanced",
+      "size": [
+        400,
+        450
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": [
+            138197
+          ]
+        },
+        {
+          "name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "links": null
+        },
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": null
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "Load3DAdvanced"
+      },
+      "widgets_values": [
+        "3d/CharacterStudio-v2/20261203_Modular_Female_v10_Clean_Run/Intact_MPFB_With_Fitted_Hair_00003.glb",
+        {},
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": 131001,
+      "pos": [
+        -390,
+        68640
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "title": "INPUT : Tunic Six View Painted",
+      "type": "Load3DAdvanced",
+      "size": [
+        400,
+        450
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": [
+            138199
+          ]
+        },
+        {
+          "name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "links": null
+        },
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": null
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "Load3DAdvanced"
+      },
+      "widgets_values": [
+        "3d/CharacterStudio-v2/20261211_V12_Tailored_Hem_Review/Tunic_Six_View_Painted_00002.glb",
+        {},
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": 131002,
+      "pos": [
+        -390,
+        68745
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "title": "INPUT : Trousers Six View Painted",
+      "type": "Load3DAdvanced",
+      "size": [
+        400,
+        450
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": [
+            138200
+          ]
+        },
+        {
+          "name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "links": null
+        },
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": null
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "Load3DAdvanced"
+      },
+      "widgets_values": [
+        "3d/CharacterStudio-v2/20261211_V12_Tailored_Hem_Review/Trousers_Six_View_Painted_00001.glb",
+        {},
+        1024,
+        1024
+      ]
+    },
+    {
+      "id": 131003,
+      "pos": [
+        -390,
+        68850
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "title": "INPUT : Boot Six View Painted",
+      "type": "Load3DAdvanced",
+      "size": [
+        400,
+        450
+      ],
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "model_3d",
+          "type": "FILE_3D",
+          "links": [
+            138201
+          ]
+        },
+        {
+          "name": "model_3d_info",
+          "type": "LOAD3D_MODEL_INFO",
+          "links": null
+        },
+        {
+          "name": "camera_info",
+          "type": "LOAD3D_CAMERA",
+          "links": null
+        },
+        {
+          "name": "width",
+          "type": "INT",
+          "links": null
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "Node name for S&R": "Load3DAdvanced"
+      },
+      "widgets_values": [
+        "3d/CharacterStudio-v2/20261211_V12_Tailored_Hem_Review/Boot_Six_View_Painted_00001.glb",
+        {},
+        1024,
+        1024
+      ]
+    }
+  ],
+  "links": [
+    [
+      8198,
+      3158,
+      0,
+      3159,
+      0,
+      "FILE_3D_GLB"
+    ],
+    [
+      8202,
+      3159,
+      0,
+      3160,
+      0,
+      "FILE_3D_GLB"
+    ],
+    [
+      8203,
+      3159,
+      0,
+      3161,
+      0,
+      "FILE_3D_GLB"
+    ],
+    [
+      8204,
+      3161,
+      0,
+      3162,
+      0,
+      "IMAGE"
+    ],
+    [
+      8205,
+      3161,
+      1,
+      3163,
+      0,
+      "IMAGE"
+    ],
+    [
+      8206,
+      3161,
+      2,
+      3164,
+      0,
+      "IMAGE"
+    ],
+    [
+      8207,
+      3161,
+      3,
+      3165,
+      0,
+      "IMAGE"
+    ],
+    [
+      8217,
+      3160,
+      0,
+      3178,
+      0,
+      "FILE_3D"
+    ],
+    [
+      8218,
+      3178,
+      0,
+      3179,
+      0,
+      "FILE_3D_GLB"
+    ],
+    [
+      8224,
+      3178,
+      0,
+      3185,
+      0,
+      "FILE_3D_GLB"
+    ],
+    [
+      8225,
+      3185,
+      0,
+      3186,
+      0,
+      "IMAGE"
+    ],
+    [
+      8226,
+      3185,
+      1,
+      3187,
+      0,
+      "IMAGE"
+    ],
+    [
+      8227,
+      3185,
+      2,
+      3188,
+      0,
+      "IMAGE"
+    ],
+    [
+      8228,
+      3185,
+      3,
+      3189,
+      0,
+      "IMAGE"
+    ],
+    [
+      12089,
+      6972,
+      0,
+      6973,
+      0,
+      "FILE_3D_GLB"
+    ],
+    [
+      12090,
+      6972,
+      0,
+      6974,
+      0,
+      "FILE_3D_GLB"
+    ],
+    [
+      12091,
+      6974,
+      0,
+      6975,
+      0,
+      "IMAGE"
+    ],
+    [
+      12092,
+      6974,
+      1,
+      6976,
+      0,
+      "IMAGE"
+    ],
+    [
+      12093,
+      6974,
+      2,
+      6977,
+      0,
+      "IMAGE"
+    ],
+    [
+      12094,
+      6974,
+      3,
+      6978,
+      0,
+      "IMAGE"
+    ],
+    [
+      12095,
+      6979,
+      0,
+      6972,
+      0,
+      "FILE_3D"
+    ],
+    [
+      138197,
+      131000,
+      0,
+      3158,
+      0,
+      "FILE_3D"
+    ],
+    [
+      138199,
+      131001,
+      0,
+      3159,
+      1,
+      "FILE_3D"
+    ],
+    [
+      138200,
+      131002,
+      0,
+      3159,
+      2,
+      "FILE_3D"
+    ],
+    [
+      138201,
+      131003,
+      0,
+      3159,
+      3,
+      "FILE_3D"
+    ]
+  ],
+  "groups": [
+    {
+      "id": 31,
+      "title": "Stage 31 : Tailor the selected character wardrobe and check rest fit",
+      "bounding": [
+        -420,
+        68500,
+        3970,
+        1250
+      ],
+      "color": "#396389",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 34,
+      "title": "Stage 34 : Export the 50K PlayCanvas asset with actual Mixamo motion",
+      "bounding": [
+        0,
+        73300,
+        3550,
+        1250
+      ],
+      "color": "#396389",
+      "font_size": 24,
+      "flags": {}
+    },
+    {
+      "id": 115,
+      "title": "Stage 115 : Equipped Character - Web Export",
+      "bounding": [
+        -55,
+        290245,
+        3605,
+        1250
+      ],
+      "color": "#396389",
+      "font_size": 24,
+      "flags": {}
+    }
+  ],
+  "definitions": {
+    "subgraphs": []
+  },
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.5,
+      "offset": [
+        480,
+        -68420
+      ]
+    },
+    "character_studio_tab": {
+      "tab": "export",
+      "stageOrder": [
+        31,
+        34,
+        115
+      ],
+      "externalInputs": {
+        "131000": {
+          "title": "INPUT : Intact MPFB With Fitted Hair",
+          "from": {
+            "stage": 30,
+            "node": 3126,
+            "slot": 0
+          },
+          "type": "FILE_3D",
+          "value": "3d/CharacterStudio-v2/20261203_Modular_Female_v10_Clean_Run/Intact_MPFB_With_Fitted_Hair_00003.glb",
+          "node": 131000
+        },
+        "131001": {
+          "title": "INPUT : Tunic Six View Painted",
+          "from": {
+            "stage": 14,
+            "node": 2189,
+            "slot": 0
+          },
+          "type": "FILE_3D",
+          "value": "3d/CharacterStudio-v2/20261211_V12_Tailored_Hem_Review/Tunic_Six_View_Painted_00002.glb",
+          "node": 131001
+        },
+        "131002": {
+          "title": "INPUT : Trousers Six View Painted",
+          "from": {
+            "stage": 15,
+            "node": 2196,
+            "slot": 0
+          },
+          "type": "FILE_3D",
+          "value": "3d/CharacterStudio-v2/20261211_V12_Tailored_Hem_Review/Trousers_Six_View_Painted_00001.glb",
+          "node": 131002
+        },
+        "131003": {
+          "title": "INPUT : Boot Six View Painted",
+          "from": {
+            "stage": 16,
+            "node": 2203,
+            "slot": 0
+          },
+          "type": "FILE_3D",
+          "value": "3d/CharacterStudio-v2/20261211_V12_Tailored_Hem_Review/Boot_Six_View_Painted_00001.glb",
+          "node": 131003
+        }
+      },
+      "meshHandoffs": {}
+    }
+  },
+  "version": 0.4
+}

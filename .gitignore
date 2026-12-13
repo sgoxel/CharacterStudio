@@ -221,3 +221,24 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local runtime only
+/output/
+/logs/
+/backup/
+/backups/
+/assets/
+/web/animations/
+/comfyui/wardrobe_assets/
+/settings/*
+!/settings/*.stage-ids.json
+/comfyui_workflows/*_Stage*.json
+__pycache__/
+*.py[co]
+.venv/
+venv/
+.env*
+*.safetensors
+*.ckpt
+*.sqlite*
+/custom_nodes/*/config.json

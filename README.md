@@ -1,2 +1,39 @@
 # CharacterStudio
 From prompt to game ready character creation with Comfyui based system
+
+## Source mirror
+
+This is the current Character Studio v2 source: local web UI, orchestration server,
+Windows launcher, active ComfyUI master workflow definitions, stable stage IDs,
+and Studio-specific custom node source. The app is a local interface, not a
+hosted generation service. Use the repository in Codex web for code review and PRs.
+
+The active basic-character route is `Character_Base_v12.json`. Its current final
+paint/preview is Stage 9 (ID 28); albedo extraction is Stage 4 (ID 65).
+The Stage 9 Harmonizer is a controlled trial; Projection Blender is not connected.
+The remaining master graphs cover the separate creation and asset workflows.
+
+## Local runtime
+
+The working installation keeps its own Blender + MPFB, ComfyUI, GPU models,
+third-party nodes, source templates, asset libraries and local settings.
+Those inputs must be provisioned separately; cloning this repository does not
+recreate the EVPC runtime. Restoring path placeholders is a local deployment
+step, not something to commit back to this public repository.
+
+- `__STUDIO_ROOT__`: local Character Studio application folder.
+- `__COMFYUI_ROOT__`, `__COMFYUI_PORTABLE__`, `__COMFYUI_MODELS__`: local ComfyUI
+  folder, portable parent, and models folder.
+- `__BLENDER_EXE__`: local Blender executable. Several nodes also accept
+  `CHARACTER_STUDIO_BLENDER`.
+- `__ADVISOR_ROOT__`: optional legacy reference project, if needed by older nodes.
+- Use forward slashes or JSON-escape native Windows paths in workflow values;
+  JSON embedded inside a widget value has its own encoding layer.
+- Install the custom nodes into ComfyUI, make local config files from examples
+  as needed, and let the Stage Workflows node regenerate the isolated stages.
+  Edit masters, not generated stage files. Apply GitHub changes to the EVPC
+  installation deliberately and verify there before running production work.
+
+Output files, old test artifacts, private settings, caches, local dependency
+environments and unpublished asset libraries are intentionally omitted.
+The latest test preview is shared separately, not committed to Git.

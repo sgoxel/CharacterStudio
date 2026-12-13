@@ -1,0 +1,17 @@
+{
+  "reserved": [
+    54,
+    55,
+    56,
+    71,
+    72,
+    74,
+    77,
+    81,
+    40000
+  ],
+  "assigned": {},
+  "automatic": [],
+  "dependencies": {},
+  "consumers": {}
+}
