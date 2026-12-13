@@ -88,6 +88,7 @@ class Run:
         self.prompt_id = None
         self.client_id = CLIENT_ID+"-"+secrets.token_hex(8)
         self.pending = list(numbers)
+        self.latest_review = {}
         self.executing = None
         self.paused = False
         self.stage_stop = threading.Event()
@@ -1247,12 +1248,19 @@ def _run_stage(run, number):
                     if manual else first_fit_file(outputs, 3023),
             }
         finish(result)
+        try:
+            run.latest_review[number] = latest_output.review_record(
+                run.directory, number, outputs, prompt, seconds=round(time.time() - started_at, 1),
+                attempts=attempt, check=check)
+        except (OSError, RuntimeError, ValueError) as error:
+            print(f"Stage {number} public review summary unavailable: {error}", flush=True)
         with _LOCK:
             last_stage = not run.pending
         if last_stage and not run.stop.is_set() and not run.stage_stop.is_set():
             try:
                 latest = latest_output.bundle(run.root, run.directory, number, outputs, run.latest_workflow,
-                    comfy=run.settings["comfy_path"], master=run.settings["master_workflow"], finished=now_iso())
+                    comfy=run.settings["comfy_path"], master=run.settings["master_workflow"], finished=now_iso(),
+                    review=list(run.latest_review.values()))
                 if latest:
                     published = latest_output.publish(run.root, latest)
                     _stage_write(run, number, {"latestOutput": {"saved": True, "published": published}})

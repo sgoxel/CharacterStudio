@@ -50,5 +50,4 @@ file handoffs and per-character private overrides, not a raw execution receipt.
 
 After the final successful stage of a Studio run, the app atomically replaces the
 local bundle under output/latest. An EVPC-only opt-in configuration enables
-replacement uploads through the already authenticated GitHub CLI. A failed or
-stopped stage does not publish. No outputs or credential files enter Git history.
+replacement uploads through the already authenticated GitHub CLI. A failed or stopped stage does not publish. Successful runs also create latest-review.json (allowlisted measurements, timings and status) and include matching review images in the ZIP. Exported images omit hidden metadata; raw logs, prompts, local paths and credentials are not published. No outputs or credential files enter Git history.

@@ -1273,9 +1273,17 @@ function createMeshFitPanel() {
       const value=profileDraft.get(id), def=morphDefinitions?.get(id), w=sliderPack.chestAlignment?.[id];
       if (!w || !def || value===undefined || value==="" || !Number.isFinite(Number(value)) ||
           Number(value)<manualMin(def) || Number(value)>manualMax(def)) continue;
-      const delta=Number(value)-(savedFit ? (fitReceipt.applied[id]?.value??0) : 0);
-      if (Math.abs(delta)<1e-7) continue;
-      for (const [i,weight] of w) m.p.array[i*3+axis]+=delta*.001*weight;
+      const from=savedFit ? (fitReceipt.applied[id]?.value??0) : 0;
+      const previous=savedFit && fitReceipt?.chest_alignment?.field_version!=="smooth_core_v2"
+        ? sliderPack.chestAlignmentPrevious?.[id] : null;
+      const target=Number(value);
+      if (Math.abs(target-from)<1e-7 && !previous) continue;
+      if (previous && from) {
+        for (const [i,weight] of previous) m.p.array[i*3+axis]-=from*.001*weight;
+        for (const [i,weight] of w) m.p.array[i*3+axis]+=target*.001*weight;
+      } else {
+        for (const [i,weight] of w) m.p.array[i*3+axis]+=(target-from)*.001*weight;
+      }
       visible++;
     }
     if (visible) {
