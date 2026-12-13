@@ -37,3 +37,14 @@ step, not something to commit back to this public repository.
 Output files, old test artifacts, private settings, caches, local dependency
 environments and unpublished asset libraries are intentionally omitted.
 The latest test preview is shared separately, not committed to Git.
+## Latest generated output and workflow
+
+Open the [rolling latest release](https://github.com/sgoxel/CharacterStudio/releases/tag/latest-output).
+The ZIP is the canonical matched model/preview/workflow set. The standalone JSON
+can be opened directly in ComfyUI. It is the generated editor graph before local
+file handoffs and per-character private overrides, not a raw execution receipt.
+
+After the final successful stage of a Studio run, the app atomically replaces the
+local bundle under output/latest. An EVPC-only opt-in configuration enables
+replacement uploads through the already authenticated GitHub CLI. A failed or
+stopped stage does not publish. No outputs or credential files enter Git history.

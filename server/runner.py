@@ -12,6 +12,7 @@ import math
 import shutil
 import secrets
 import struct
+import subprocess
 import threading
 import time
 import traceback
@@ -21,6 +22,7 @@ from datetime import datetime
 from pathlib import Path
 
 import characters
+import latest_output
 import stages
 import workflow_api
 from characters import ApiError, output_dir
@@ -905,6 +907,7 @@ def _submit(run, number, retry=False, previous_seeds=None):
     except ApiError as error:
         raise StageError(error.message) from None
     data = characters.read_character(run.directory) or {}
+    run.latest_workflow = json.loads(json.dumps(workflow))
     project_prompts = stages.bind_project_prompts(workflow, run.settings["master_workflow"], number, data)
     refreshed = False
     while True:
@@ -1244,6 +1247,17 @@ def _run_stage(run, number):
                     if manual else first_fit_file(outputs, 3023),
             }
         finish(result)
+        with _LOCK:
+            last_stage = not run.pending
+        if last_stage and not run.stop.is_set() and not run.stage_stop.is_set():
+            try:
+                latest = latest_output.bundle(run.root, run.directory, number, outputs, run.latest_workflow,
+                    comfy=run.settings["comfy_path"], master=run.settings["master_workflow"], finished=now_iso())
+                if latest:
+                    published = latest_output.publish(run.root, latest)
+                    _stage_write(run, number, {"latestOutput": {"saved": True, "published": published}})
+            except (OSError, RuntimeError, ValueError, TimeoutError, subprocess.SubprocessError) as error:
+                _stage_write(run, number, {"latestOutput": {"error": str(error)}})
         return "done"
     except StageError as error:
         if run.stop.is_set() or run.stage_stop.is_set():
