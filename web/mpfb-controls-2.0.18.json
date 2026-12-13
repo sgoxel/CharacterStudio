@@ -8,6 +8,7 @@
       "macro": "gender",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0.5
     },
     {
@@ -17,6 +18,7 @@
       "macro": "age",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0.5
     },
     {
@@ -26,6 +28,7 @@
       "macro": "muscle",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0.5
     },
     {
@@ -35,6 +38,7 @@
       "macro": "weight",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0.5
     },
     {
@@ -44,6 +48,7 @@
       "macro": "height",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0.5
     },
     {
@@ -53,6 +58,7 @@
       "macro": "proportions",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0.5
     },
     {
@@ -62,6 +68,7 @@
       "macro": "cupsize",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0.5
     },
     {
@@ -71,6 +78,7 @@
       "macro": "firmness",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0.5
     },
     {
@@ -80,6 +88,7 @@
       "macro": "african",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0.33
     },
     {
@@ -89,6 +98,7 @@
       "macro": "asian",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0.33
     },
     {
@@ -98,6 +108,7 @@
       "macro": "caucasian",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0.33
     },
     {
@@ -106,6 +117,8 @@
       "label": "lowerarm-fat-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/l-lowerarm-fat-incr.target.gz",
       "negative": "arms/l-lowerarm-fat-decr.target.gz"
@@ -116,6 +129,8 @@
       "label": "lowerarm-fat-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/r-lowerarm-fat-incr.target.gz",
       "negative": "arms/r-lowerarm-fat-decr.target.gz"
@@ -126,6 +141,8 @@
       "label": "lowerarm-muscle-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/l-lowerarm-muscle-incr.target.gz",
       "negative": "arms/l-lowerarm-muscle-decr.target.gz"
@@ -136,6 +153,8 @@
       "label": "lowerarm-muscle-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/r-lowerarm-muscle-incr.target.gz",
       "negative": "arms/r-lowerarm-muscle-decr.target.gz"
@@ -146,6 +165,8 @@
       "label": "lowerarm-scale-depth-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/l-lowerarm-scale-depth-incr.target.gz",
       "negative": "arms/l-lowerarm-scale-depth-decr.target.gz"
@@ -156,6 +177,8 @@
       "label": "lowerarm-scale-depth-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/r-lowerarm-scale-depth-incr.target.gz",
       "negative": "arms/r-lowerarm-scale-depth-decr.target.gz"
@@ -166,6 +189,8 @@
       "label": "lowerarm-scale-horiz-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/l-lowerarm-scale-horiz-incr.target.gz",
       "negative": "arms/l-lowerarm-scale-horiz-decr.target.gz"
@@ -176,6 +201,8 @@
       "label": "lowerarm-scale-horiz-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/r-lowerarm-scale-horiz-incr.target.gz",
       "negative": "arms/r-lowerarm-scale-horiz-decr.target.gz"
@@ -186,6 +213,8 @@
       "label": "lowerarm-scale-vert-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/l-lowerarm-scale-vert-incr.target.gz",
       "negative": "arms/l-lowerarm-scale-vert-decr.target.gz"
@@ -196,6 +225,8 @@
       "label": "lowerarm-scale-vert-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/r-lowerarm-scale-vert-incr.target.gz",
       "negative": "arms/r-lowerarm-scale-vert-decr.target.gz"
@@ -206,6 +237,8 @@
       "label": "measure-lowerarm-length-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/measure-lowerarm-length-incr.target.gz",
       "negative": "arms/measure-lowerarm-length-decr.target.gz"
@@ -216,6 +249,8 @@
       "label": "measure-upperarm-circ-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/measure-upperarm-circ-incr.target.gz",
       "negative": "arms/measure-upperarm-circ-decr.target.gz"
@@ -226,6 +261,8 @@
       "label": "measure-upperarm-length-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/measure-upperarm-length-incr.target.gz",
       "negative": "arms/measure-upperarm-length-decr.target.gz"
@@ -236,6 +273,8 @@
       "label": "upperarm-fat-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/l-upperarm-fat-incr.target.gz",
       "negative": "arms/l-upperarm-fat-decr.target.gz"
@@ -246,6 +285,8 @@
       "label": "upperarm-fat-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/r-upperarm-fat-incr.target.gz",
       "negative": "arms/r-upperarm-fat-decr.target.gz"
@@ -256,6 +297,8 @@
       "label": "upperarm-muscle-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/l-upperarm-muscle-incr.target.gz",
       "negative": "arms/l-upperarm-muscle-decr.target.gz"
@@ -266,6 +309,8 @@
       "label": "upperarm-muscle-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/r-upperarm-muscle-incr.target.gz",
       "negative": "arms/r-upperarm-muscle-decr.target.gz"
@@ -276,6 +321,8 @@
       "label": "upperarm-scale-depth-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/l-upperarm-scale-depth-incr.target.gz",
       "negative": "arms/l-upperarm-scale-depth-decr.target.gz"
@@ -286,6 +333,8 @@
       "label": "upperarm-scale-depth-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/r-upperarm-scale-depth-incr.target.gz",
       "negative": "arms/r-upperarm-scale-depth-decr.target.gz"
@@ -296,6 +345,8 @@
       "label": "upperarm-scale-horiz-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/l-upperarm-scale-horiz-incr.target.gz",
       "negative": "arms/l-upperarm-scale-horiz-decr.target.gz"
@@ -306,6 +357,8 @@
       "label": "upperarm-scale-horiz-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/r-upperarm-scale-horiz-incr.target.gz",
       "negative": "arms/r-upperarm-scale-horiz-decr.target.gz"
@@ -316,6 +369,8 @@
       "label": "upperarm-scale-vert-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/l-upperarm-scale-vert-incr.target.gz",
       "negative": "arms/l-upperarm-scale-vert-decr.target.gz"
@@ -326,6 +381,8 @@
       "label": "upperarm-scale-vert-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/r-upperarm-scale-vert-incr.target.gz",
       "negative": "arms/r-upperarm-scale-vert-decr.target.gz"
@@ -336,6 +393,8 @@
       "label": "upperarm-shoulder-muscle-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/l-upperarm-shoulder-muscle-incr.target.gz",
       "negative": "arms/l-upperarm-shoulder-muscle-decr.target.gz"
@@ -346,6 +405,8 @@
       "label": "upperarm-shoulder-muscle-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "arms/r-upperarm-shoulder-muscle-incr.target.gz",
       "negative": "arms/r-upperarm-shoulder-muscle-decr.target.gz"
@@ -356,6 +417,8 @@
       "label": "asym-brown-1-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-brown-1-r.target.gz",
       "negative": "asym/asym-brown-1-l.target.gz"
@@ -366,6 +429,8 @@
       "label": "asym-brown-2-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-brown-2-r.target.gz",
       "negative": "asym/asym-brown-2-l.target.gz"
@@ -376,6 +441,8 @@
       "label": "asym-cheek-1-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-cheek-1-r.target.gz",
       "negative": "asym/asym-cheek-1-l.target.gz"
@@ -386,6 +453,8 @@
       "label": "asym-cheek-2-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-cheek-2-r.target.gz",
       "negative": "asym/asym-cheek-2-l.target.gz"
@@ -396,6 +465,8 @@
       "label": "asym-ear-1-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-ear-1-r.target.gz",
       "negative": "asym/asym-ear-1-l.target.gz"
@@ -406,6 +477,8 @@
       "label": "asym-ear-2-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-ear-2-r.target.gz",
       "negative": "asym/asym-ear-2-l.target.gz"
@@ -416,6 +489,8 @@
       "label": "asym-ear-3-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-ear-3-r.target.gz",
       "negative": "asym/asym-ear-3-l.target.gz"
@@ -426,6 +501,8 @@
       "label": "asym-ear-4-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-ear-4-r.target.gz",
       "negative": "asym/asym-ear-4-l.target.gz"
@@ -436,6 +513,8 @@
       "label": "asym-eye-1-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-eye-1-r.target.gz",
       "negative": "asym/asym-eye-1-l.target.gz"
@@ -446,6 +525,8 @@
       "label": "asym-eye-2-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-eye-2-r.target.gz",
       "negative": "asym/asym-eye-2-l.target.gz"
@@ -456,6 +537,8 @@
       "label": "asym-eye-3-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-eye-3-r.target.gz",
       "negative": "asym/asym-eye-3-l.target.gz"
@@ -466,6 +549,8 @@
       "label": "asym-eye-4-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-eye-4-r.target.gz",
       "negative": "asym/asym-eye-4-l.target.gz"
@@ -476,6 +561,8 @@
       "label": "asym-eye-5-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-eye-5-r.target.gz",
       "negative": "asym/asym-eye-5-l.target.gz"
@@ -486,6 +573,8 @@
       "label": "asym-eye-6-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-eye-6-r.target.gz",
       "negative": "asym/asym-eye-6-l.target.gz"
@@ -496,6 +585,8 @@
       "label": "asym-eye-7-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-eye-7-r.target.gz",
       "negative": "asym/asym-eye-7-l.target.gz"
@@ -506,6 +597,8 @@
       "label": "asym-eye-8-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-eye-8-r.target.gz",
       "negative": "asym/asym-eye-8-l.target.gz"
@@ -516,6 +609,8 @@
       "label": "asym-jaw-1-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-jaw-1-r.target.gz",
       "negative": "asym/asym-jaw-1-l.target.gz"
@@ -526,6 +621,8 @@
       "label": "asym-jaw-2-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-jaw-2-r.target.gz",
       "negative": "asym/asym-jaw-2-l.target.gz"
@@ -536,6 +633,8 @@
       "label": "asym-jaw-3-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-jaw-3-r.target.gz",
       "negative": "asym/asym-jaw-3-l.target.gz"
@@ -546,6 +645,8 @@
       "label": "asym-mouth-1-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-mouth-1-r.target.gz",
       "negative": "asym/asym-mouth-1-l.target.gz"
@@ -556,6 +657,8 @@
       "label": "asym-mouth-2-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-mouth-2-r.target.gz",
       "negative": "asym/asym-mouth-2-l.target.gz"
@@ -566,6 +669,8 @@
       "label": "asym-nose-1-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-nose-1-r.target.gz",
       "negative": "asym/asym-nose-1-l.target.gz"
@@ -576,6 +681,8 @@
       "label": "asym-nose-2-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-nose-2-r.target.gz",
       "negative": "asym/asym-nose-2-l.target.gz"
@@ -586,6 +693,8 @@
       "label": "asym-nose-3-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-nose-3-r.target.gz",
       "negative": "asym/asym-nose-3-l.target.gz"
@@ -596,6 +705,8 @@
       "label": "asym-nose-4-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-nose-4-r.target.gz",
       "negative": "asym/asym-nose-4-l.target.gz"
@@ -606,6 +717,8 @@
       "label": "asym-temple-1-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-temple-1-r.target.gz",
       "negative": "asym/asym-temple-1-l.target.gz"
@@ -616,6 +729,8 @@
       "label": "asym-temple-2-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-temple-2-r.target.gz",
       "negative": "asym/asym-temple-2-l.target.gz"
@@ -626,6 +741,8 @@
       "label": "asym-top-1-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-top-1-r.target.gz",
       "negative": "asym/asym-top-1-l.target.gz"
@@ -636,6 +753,8 @@
       "label": "asym-top-2-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asym-top-2-r.target.gz",
       "negative": "asym/asym-top-2-l.target.gz"
@@ -646,6 +765,8 @@
       "label": "asymm-breast-1-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asymm-breast-1-r.target.gz",
       "negative": "asym/asymm-breast-1-l.target.gz"
@@ -656,6 +777,8 @@
       "label": "asymm-trunk-1-l-r",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "asym/asymm-trunk-1-r.target.gz",
       "negative": "asym/asymm-trunk-1-l.target.gz"
@@ -666,6 +789,8 @@
       "label": "breast-dist-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "breast/breast-dist-incr.target.gz",
       "negative": "breast/breast-dist-decr.target.gz"
@@ -676,6 +801,8 @@
       "label": "breast-point-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "breast/breast-point-incr.target.gz",
       "negative": "breast/breast-point-decr.target.gz"
@@ -686,6 +813,8 @@
       "label": "breast-trans-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "breast/breast-trans-up.target.gz",
       "negative": "breast/breast-trans-down.target.gz"
@@ -696,6 +825,8 @@
       "label": "breast-volume-vert-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "breast/breast-volume-vert-up.target.gz",
       "negative": "breast/breast-volume-vert-down.target.gz"
@@ -706,6 +837,8 @@
       "label": "nipple-point-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "breast/nipple-point-incr.target.gz",
       "negative": "breast/nipple-point-decr.target.gz"
@@ -716,6 +849,8 @@
       "label": "nipple-size-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "breast/nipple-size-incr.target.gz",
       "negative": "breast/nipple-size-decr.target.gz"
@@ -726,6 +861,8 @@
       "label": "buttocks-volume-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "buttocks/buttocks-volume-incr.target.gz",
       "negative": "buttocks/buttocks-volume-decr.target.gz"
@@ -736,6 +873,8 @@
       "label": "cheek-bones-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "cheek/l-cheek-bones-incr.target.gz",
       "negative": "cheek/l-cheek-bones-decr.target.gz"
@@ -746,6 +885,8 @@
       "label": "cheek-bones-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "cheek/r-cheek-bones-incr.target.gz",
       "negative": "cheek/r-cheek-bones-decr.target.gz"
@@ -756,6 +897,8 @@
       "label": "cheek-inner-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "cheek/l-cheek-inner-incr.target.gz",
       "negative": "cheek/l-cheek-inner-decr.target.gz"
@@ -766,6 +909,8 @@
       "label": "cheek-inner-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "cheek/r-cheek-inner-incr.target.gz",
       "negative": "cheek/r-cheek-inner-decr.target.gz"
@@ -776,6 +921,8 @@
       "label": "cheek-trans-down-up (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "cheek/l-cheek-trans-up.target.gz",
       "negative": "cheek/l-cheek-trans-down.target.gz"
@@ -786,6 +933,8 @@
       "label": "cheek-trans-down-up (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "cheek/r-cheek-trans-up.target.gz",
       "negative": "cheek/r-cheek-trans-down.target.gz"
@@ -796,6 +945,8 @@
       "label": "cheek-volume-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "cheek/l-cheek-volume-incr.target.gz",
       "negative": "cheek/l-cheek-volume-decr.target.gz"
@@ -806,6 +957,8 @@
       "label": "cheek-volume-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "cheek/r-cheek-volume-incr.target.gz",
       "negative": "cheek/r-cheek-volume-decr.target.gz"
@@ -816,6 +969,8 @@
       "label": "chin-bones-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "chin/chin-bones-incr.target.gz",
       "negative": "chin/chin-bones-decr.target.gz"
@@ -826,6 +981,8 @@
       "label": "chin-cleft-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "chin/chin-cleft-incr.target.gz",
       "negative": "chin/chin-cleft-decr.target.gz"
@@ -836,6 +993,8 @@
       "label": "chin-height-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "chin/chin-height-incr.target.gz",
       "negative": "chin/chin-height-decr.target.gz"
@@ -846,6 +1005,8 @@
       "label": "chin-jaw-drop-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "chin/chin-jaw-drop-incr.target.gz",
       "negative": "chin/chin-jaw-drop-decr.target.gz"
@@ -856,6 +1017,8 @@
       "label": "chin-prognathism-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "chin/chin-prognathism-incr.target.gz",
       "negative": "chin/chin-prognathism-decr.target.gz"
@@ -866,6 +1029,8 @@
       "label": "chin-prominent-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "chin/chin-prominent-incr.target.gz",
       "negative": "chin/chin-prominent-decr.target.gz"
@@ -876,6 +1041,7 @@
       "label": "chin-triangle",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0,
       "positive": "chin/chin-triangle.target.gz"
     },
@@ -885,6 +1051,8 @@
       "label": "chin-width-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "chin/chin-width-incr.target.gz",
       "negative": "chin/chin-width-decr.target.gz"
@@ -895,6 +1063,8 @@
       "label": "ear-flap-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/l-ear-flap-incr.target.gz",
       "negative": "ears/l-ear-flap-decr.target.gz"
@@ -905,6 +1075,8 @@
       "label": "ear-flap-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/r-ear-flap-incr.target.gz",
       "negative": "ears/r-ear-flap-decr.target.gz"
@@ -915,6 +1087,8 @@
       "label": "ear-lobe-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/l-ear-lobe-incr.target.gz",
       "negative": "ears/l-ear-lobe-decr.target.gz"
@@ -925,6 +1099,8 @@
       "label": "ear-lobe-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/r-ear-lobe-incr.target.gz",
       "negative": "ears/r-ear-lobe-decr.target.gz"
@@ -935,6 +1111,8 @@
       "label": "ear-rot-backward-forward (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/l-ear-rot-forward.target.gz",
       "negative": "ears/l-ear-rot-backward.target.gz"
@@ -945,6 +1123,8 @@
       "label": "ear-rot-backward-forward (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/r-ear-rot-forward.target.gz",
       "negative": "ears/r-ear-rot-backward.target.gz"
@@ -955,6 +1135,8 @@
       "label": "ear-scale-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/l-ear-scale-incr.target.gz",
       "negative": "ears/l-ear-scale-decr.target.gz"
@@ -965,6 +1147,8 @@
       "label": "ear-scale-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/r-ear-scale-incr.target.gz",
       "negative": "ears/r-ear-scale-decr.target.gz"
@@ -975,6 +1159,8 @@
       "label": "ear-scale-depth-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/l-ear-scale-depth-incr.target.gz",
       "negative": "ears/l-ear-scale-depth-decr.target.gz"
@@ -985,6 +1171,8 @@
       "label": "ear-scale-depth-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/r-ear-scale-depth-incr.target.gz",
       "negative": "ears/r-ear-scale-depth-decr.target.gz"
@@ -995,6 +1183,8 @@
       "label": "ear-scale-vert-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/l-ear-scale-vert-incr.target.gz",
       "negative": "ears/l-ear-scale-vert-decr.target.gz"
@@ -1005,6 +1195,8 @@
       "label": "ear-scale-vert-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/r-ear-scale-vert-incr.target.gz",
       "negative": "ears/r-ear-scale-vert-decr.target.gz"
@@ -1015,6 +1207,8 @@
       "label": "ear-shape-pointed-triangle (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/l-ear-shape-triangle.target.gz",
       "negative": "ears/l-ear-shape-pointed.target.gz"
@@ -1025,6 +1219,8 @@
       "label": "ear-shape-pointed-triangle (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/r-ear-shape-triangle.target.gz",
       "negative": "ears/r-ear-shape-pointed.target.gz"
@@ -1035,6 +1231,8 @@
       "label": "ear-shape-square-round (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/l-ear-shape-round.target.gz",
       "negative": "ears/l-ear-shape-square.target.gz"
@@ -1045,6 +1243,8 @@
       "label": "ear-shape-square-round (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/r-ear-shape-round.target.gz",
       "negative": "ears/r-ear-shape-square.target.gz"
@@ -1055,6 +1255,8 @@
       "label": "ear-trans-backward-forward (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/l-ear-trans-forward.target.gz",
       "negative": "ears/l-ear-trans-backward.target.gz"
@@ -1065,6 +1267,8 @@
       "label": "ear-trans-backward-forward (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/r-ear-trans-forward.target.gz",
       "negative": "ears/r-ear-trans-backward.target.gz"
@@ -1075,6 +1279,8 @@
       "label": "ear-trans-down-up (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/l-ear-trans-up.target.gz",
       "negative": "ears/l-ear-trans-down.target.gz"
@@ -1085,6 +1291,8 @@
       "label": "ear-trans-down-up (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/r-ear-trans-up.target.gz",
       "negative": "ears/r-ear-trans-down.target.gz"
@@ -1095,6 +1303,8 @@
       "label": "ear-wing-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/l-ear-wing-incr.target.gz",
       "negative": "ears/l-ear-wing-decr.target.gz"
@@ -1105,6 +1315,8 @@
       "label": "ear-wing-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "ears/r-ear-wing-incr.target.gz",
       "negative": "ears/r-ear-wing-decr.target.gz"
@@ -1115,6 +1327,8 @@
       "label": "eyebrows-angle-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyebrows/eyebrows-angle-up.target.gz",
       "negative": "eyebrows/eyebrows-angle-down.target.gz"
@@ -1125,6 +1339,8 @@
       "label": "eyebrows-trans-backward-forward",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyebrows/eyebrows-trans-forward.target.gz",
       "negative": "eyebrows/eyebrows-trans-backward.target.gz"
@@ -1135,6 +1351,8 @@
       "label": "eyebrows-trans-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyebrows/eyebrows-trans-up.target.gz",
       "negative": "eyebrows/eyebrows-trans-down.target.gz"
@@ -1145,6 +1363,8 @@
       "label": "eye-bag-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/l-eye-bag-incr.target.gz",
       "negative": "eyes/l-eye-bag-decr.target.gz"
@@ -1155,6 +1375,8 @@
       "label": "eye-bag-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/r-eye-bag-incr.target.gz",
       "negative": "eyes/r-eye-bag-decr.target.gz"
@@ -1165,6 +1387,8 @@
       "label": "eye-bag-height-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/l-eye-bag-height-incr.target.gz",
       "negative": "eyes/l-eye-bag-height-decr.target.gz"
@@ -1175,6 +1399,8 @@
       "label": "eye-bag-height-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/r-eye-bag-height-incr.target.gz",
       "negative": "eyes/r-eye-bag-height-decr.target.gz"
@@ -1185,6 +1411,8 @@
       "label": "eye-bag-in-out (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/l-eye-bag-out.target.gz",
       "negative": "eyes/l-eye-bag-in.target.gz"
@@ -1195,6 +1423,8 @@
       "label": "eye-bag-in-out (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/r-eye-bag-out.target.gz",
       "negative": "eyes/r-eye-bag-in.target.gz"
@@ -1205,6 +1435,8 @@
       "label": "eye-corner1-down-up (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/l-eye-corner1-up.target.gz",
       "negative": "eyes/l-eye-corner1-down.target.gz"
@@ -1215,6 +1447,8 @@
       "label": "eye-corner1-down-up (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/r-eye-corner1-up.target.gz",
       "negative": "eyes/r-eye-corner1-down.target.gz"
@@ -1225,6 +1459,8 @@
       "label": "eye-corner2-down-up (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/l-eye-corner2-up.target.gz",
       "negative": "eyes/l-eye-corner2-down.target.gz"
@@ -1235,6 +1471,8 @@
       "label": "eye-corner2-down-up (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/r-eye-corner2-up.target.gz",
       "negative": "eyes/r-eye-corner2-down.target.gz"
@@ -1245,6 +1483,8 @@
       "label": "eye-epicanthus-in-out (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/l-eye-epicanthus-out.target.gz",
       "negative": "eyes/l-eye-epicanthus-in.target.gz"
@@ -1255,6 +1495,8 @@
       "label": "eye-epicanthus-in-out (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/r-eye-epicanthus-out.target.gz",
       "negative": "eyes/r-eye-epicanthus-in.target.gz"
@@ -1265,6 +1507,8 @@
       "label": "eye-eyefold-angle-down-up (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/l-eye-eyefold-angle-up.target.gz",
       "negative": "eyes/l-eye-eyefold-angle-down.target.gz"
@@ -1275,6 +1519,8 @@
       "label": "eye-eyefold-angle-down-up (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/r-eye-eyefold-angle-up.target.gz",
       "negative": "eyes/r-eye-eyefold-angle-down.target.gz"
@@ -1285,6 +1531,8 @@
       "label": "eye-eyefold-concave-convex (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/l-eye-eyefold-convex.target.gz",
       "negative": "eyes/l-eye-eyefold-concave.target.gz"
@@ -1295,6 +1543,8 @@
       "label": "eye-eyefold-concave-convex (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/r-eye-eyefold-convex.target.gz",
       "negative": "eyes/r-eye-eyefold-concave.target.gz"
@@ -1305,6 +1555,8 @@
       "label": "eye-eyefold-down-up (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/l-eye-eyefold-up.target.gz",
       "negative": "eyes/l-eye-eyefold-down.target.gz"
@@ -1315,6 +1567,8 @@
       "label": "eye-eyefold-down-up (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/r-eye-eyefold-up.target.gz",
       "negative": "eyes/r-eye-eyefold-down.target.gz"
@@ -1325,6 +1579,8 @@
       "label": "eye-height1-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/l-eye-height1-incr.target.gz",
       "negative": "eyes/l-eye-height1-decr.target.gz"
@@ -1335,6 +1591,8 @@
       "label": "eye-height1-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/r-eye-height1-incr.target.gz",
       "negative": "eyes/r-eye-height1-decr.target.gz"
@@ -1345,6 +1603,8 @@
       "label": "eye-height2-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/l-eye-height2-incr.target.gz",
       "negative": "eyes/l-eye-height2-decr.target.gz"
@@ -1355,6 +1615,8 @@
       "label": "eye-height2-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/r-eye-height2-incr.target.gz",
       "negative": "eyes/r-eye-height2-decr.target.gz"
@@ -1365,6 +1627,8 @@
       "label": "eye-height3-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/l-eye-height3-incr.target.gz",
       "negative": "eyes/l-eye-height3-decr.target.gz"
@@ -1375,6 +1639,8 @@
       "label": "eye-height3-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/r-eye-height3-incr.target.gz",
       "negative": "eyes/r-eye-height3-decr.target.gz"
@@ -1385,6 +1651,8 @@
       "label": "eye-push1-in-out (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/l-eye-push1-out.target.gz",
       "negative": "eyes/l-eye-push1-in.target.gz"
@@ -1395,6 +1663,8 @@
       "label": "eye-push1-in-out (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/r-eye-push1-out.target.gz",
       "negative": "eyes/r-eye-push1-in.target.gz"
@@ -1405,6 +1675,8 @@
       "label": "eye-push2-in-out (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/l-eye-push2-out.target.gz",
       "negative": "eyes/l-eye-push2-in.target.gz"
@@ -1415,6 +1687,8 @@
       "label": "eye-push2-in-out (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/r-eye-push2-out.target.gz",
       "negative": "eyes/r-eye-push2-in.target.gz"
@@ -1425,6 +1699,8 @@
       "label": "eye-scale-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/l-eye-scale-incr.target.gz",
       "negative": "eyes/l-eye-scale-decr.target.gz"
@@ -1435,6 +1711,8 @@
       "label": "eye-scale-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/r-eye-scale-incr.target.gz",
       "negative": "eyes/r-eye-scale-decr.target.gz"
@@ -1445,6 +1723,8 @@
       "label": "eye-trans-down-up (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/l-eye-trans-up.target.gz",
       "negative": "eyes/l-eye-trans-down.target.gz"
@@ -1455,6 +1735,8 @@
       "label": "eye-trans-down-up (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/r-eye-trans-up.target.gz",
       "negative": "eyes/r-eye-trans-down.target.gz"
@@ -1465,6 +1747,8 @@
       "label": "eye-trans-in-out (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/l-eye-trans-out.target.gz",
       "negative": "eyes/l-eye-trans-in.target.gz"
@@ -1475,6 +1759,8 @@
       "label": "eye-trans-in-out (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "eyes/r-eye-trans-out.target.gz",
       "negative": "eyes/r-eye-trans-in.target.gz"
@@ -1485,6 +1771,8 @@
       "label": "foot-scale-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "feet/l-foot-scale-incr.target.gz",
       "negative": "feet/l-foot-scale-decr.target.gz"
@@ -1495,6 +1783,8 @@
       "label": "foot-scale-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "feet/r-foot-scale-incr.target.gz",
       "negative": "feet/r-foot-scale-decr.target.gz"
@@ -1505,6 +1795,8 @@
       "label": "foot-scale-depth-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "feet/l-foot-scale-depth-incr.target.gz",
       "negative": "feet/l-foot-scale-depth-decr.target.gz"
@@ -1515,6 +1807,8 @@
       "label": "foot-scale-depth-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "feet/r-foot-scale-depth-incr.target.gz",
       "negative": "feet/r-foot-scale-depth-decr.target.gz"
@@ -1525,6 +1819,8 @@
       "label": "foot-scale-horiz-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "feet/l-foot-scale-horiz-incr.target.gz",
       "negative": "feet/l-foot-scale-horiz-decr.target.gz"
@@ -1535,6 +1831,8 @@
       "label": "foot-scale-horiz-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "feet/r-foot-scale-horiz-incr.target.gz",
       "negative": "feet/r-foot-scale-horiz-decr.target.gz"
@@ -1545,6 +1843,8 @@
       "label": "foot-scale-vert-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "feet/l-foot-scale-vert-incr.target.gz",
       "negative": "feet/l-foot-scale-vert-decr.target.gz"
@@ -1555,6 +1855,8 @@
       "label": "foot-scale-vert-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "feet/r-foot-scale-vert-incr.target.gz",
       "negative": "feet/r-foot-scale-vert-decr.target.gz"
@@ -1565,6 +1867,8 @@
       "label": "foot-trans-backward-forward (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "feet/l-foot-trans-forward.target.gz",
       "negative": "feet/l-foot-trans-backward.target.gz"
@@ -1575,6 +1879,8 @@
       "label": "foot-trans-backward-forward (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "feet/r-foot-trans-forward.target.gz",
       "negative": "feet/r-foot-trans-backward.target.gz"
@@ -1585,6 +1891,8 @@
       "label": "foot-trans-down-up (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "feet/l-foot-trans-up.target.gz",
       "negative": "feet/l-foot-trans-down.target.gz"
@@ -1595,6 +1903,8 @@
       "label": "foot-trans-down-up (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "feet/r-foot-trans-up.target.gz",
       "negative": "feet/r-foot-trans-down.target.gz"
@@ -1605,6 +1915,8 @@
       "label": "foot-trans-in-out (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "feet/l-foot-trans-out.target.gz",
       "negative": "feet/l-foot-trans-in.target.gz"
@@ -1615,6 +1927,8 @@
       "label": "foot-trans-in-out (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "feet/r-foot-trans-out.target.gz",
       "negative": "feet/r-foot-trans-in.target.gz"
@@ -1625,6 +1939,8 @@
       "label": "measure-ankle-circ-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "feet/measure-ankle-circ-incr.target.gz",
       "negative": "feet/measure-ankle-circ-decr.target.gz"
@@ -1635,6 +1951,8 @@
       "label": "forehead-nubian-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "forehead/forehead-nubian-incr.target.gz",
       "negative": "forehead/forehead-nubian-decr.target.gz"
@@ -1645,6 +1963,8 @@
       "label": "forehead-scale-vert-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "forehead/forehead-scale-vert-incr.target.gz",
       "negative": "forehead/forehead-scale-vert-decr.target.gz"
@@ -1655,6 +1975,8 @@
       "label": "forehead-temple-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "forehead/forehead-temple-incr.target.gz",
       "negative": "forehead/forehead-temple-decr.target.gz"
@@ -1665,6 +1987,8 @@
       "label": "forehead-trans-backward-forward",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "forehead/forehead-trans-forward.target.gz",
       "negative": "forehead/forehead-trans-backward.target.gz"
@@ -1675,6 +1999,8 @@
       "label": "penis-circ-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "genitals/penis-circ-incr.target.gz",
       "negative": "genitals/penis-circ-decr.target.gz"
@@ -1685,6 +2011,8 @@
       "label": "penis-length-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "genitals/penis-length-incr.target.gz",
       "negative": "genitals/penis-length-decr.target.gz"
@@ -1695,6 +2023,8 @@
       "label": "penis-testicles-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "genitals/penis-testicles-incr.target.gz",
       "negative": "genitals/penis-testicles-decr.target.gz"
@@ -1705,6 +2035,8 @@
       "label": "hand-fingers-diameter-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hands/l-hand-fingers-diameter-incr.target.gz",
       "negative": "hands/l-hand-fingers-diameter-decr.target.gz"
@@ -1715,6 +2047,8 @@
       "label": "hand-fingers-diameter-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hands/r-hand-fingers-diameter-incr.target.gz",
       "negative": "hands/r-hand-fingers-diameter-decr.target.gz"
@@ -1725,6 +2059,8 @@
       "label": "hand-fingers-distance-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hands/l-hand-fingers-distance-incr.target.gz",
       "negative": "hands/l-hand-fingers-distance-decr.target.gz"
@@ -1735,6 +2071,8 @@
       "label": "hand-fingers-distance-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hands/r-hand-fingers-distance-incr.target.gz",
       "negative": "hands/r-hand-fingers-distance-decr.target.gz"
@@ -1745,6 +2083,8 @@
       "label": "hand-fingers-length-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hands/l-hand-fingers-length-incr.target.gz",
       "negative": "hands/l-hand-fingers-length-decr.target.gz"
@@ -1755,6 +2095,8 @@
       "label": "hand-fingers-length-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hands/r-hand-fingers-length-incr.target.gz",
       "negative": "hands/r-hand-fingers-length-decr.target.gz"
@@ -1765,6 +2107,8 @@
       "label": "hand-scale-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hands/l-hand-scale-incr.target.gz",
       "negative": "hands/l-hand-scale-decr.target.gz"
@@ -1775,6 +2119,8 @@
       "label": "hand-scale-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hands/r-hand-scale-incr.target.gz",
       "negative": "hands/r-hand-scale-decr.target.gz"
@@ -1785,6 +2131,8 @@
       "label": "hand-trans-in-out (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hands/l-hand-trans-out.target.gz",
       "negative": "hands/l-hand-trans-in.target.gz"
@@ -1795,6 +2143,8 @@
       "label": "hand-trans-in-out (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hands/r-hand-trans-out.target.gz",
       "negative": "hands/r-hand-trans-in.target.gz"
@@ -1805,6 +2155,8 @@
       "label": "measure-wrist-circ-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hands/measure-wrist-circ-incr.target.gz",
       "negative": "hands/measure-wrist-circ-decr.target.gz"
@@ -1815,6 +2167,8 @@
       "label": "head-age-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "head/head-age-incr.target.gz",
       "negative": "head/head-age-decr.target.gz"
@@ -1825,6 +2179,8 @@
       "label": "head-angle-in-out",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "head/head-angle-out.target.gz",
       "negative": "head/head-angle-in.target.gz"
@@ -1835,6 +2191,8 @@
       "label": "head-back-scale-depth-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "head/head-back-scale-depth-incr.target.gz",
       "negative": "head/head-back-scale-depth-decr.target.gz"
@@ -1845,6 +2203,7 @@
       "label": "head-diamond",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0,
       "positive": "head/head-diamond.target.gz"
     },
@@ -1854,6 +2213,8 @@
       "label": "head-fat-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "head/head-fat-incr.target.gz",
       "negative": "head/head-fat-decr.target.gz"
@@ -1864,6 +2225,7 @@
       "label": "head-invertedtriangular",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0,
       "positive": "head/head-invertedtriangular.target.gz"
     },
@@ -1873,6 +2235,7 @@
       "label": "head-oval",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0,
       "positive": "head/head-oval.target.gz"
     },
@@ -1882,6 +2245,7 @@
       "label": "head-rectangular",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0,
       "positive": "head/head-rectangular.target.gz"
     },
@@ -1891,6 +2255,7 @@
       "label": "head-round",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0,
       "positive": "head/head-round.target.gz"
     },
@@ -1900,6 +2265,8 @@
       "label": "head-scale-depth-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "head/head-scale-depth-incr.target.gz",
       "negative": "head/head-scale-depth-decr.target.gz"
@@ -1910,6 +2277,8 @@
       "label": "head-scale-horiz-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "head/head-scale-horiz-incr.target.gz",
       "negative": "head/head-scale-horiz-decr.target.gz"
@@ -1920,6 +2289,8 @@
       "label": "head-scale-vert-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "head/head-scale-vert-incr.target.gz",
       "negative": "head/head-scale-vert-decr.target.gz"
@@ -1930,6 +2301,7 @@
       "label": "head-square",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0,
       "positive": "head/head-square.target.gz"
     },
@@ -1939,6 +2311,8 @@
       "label": "head-trans-backward-forward",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "head/head-trans-forward.target.gz",
       "negative": "head/head-trans-backward.target.gz"
@@ -1949,6 +2323,8 @@
       "label": "head-trans-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "head/head-trans-up.target.gz",
       "negative": "head/head-trans-down.target.gz"
@@ -1959,6 +2335,8 @@
       "label": "head-trans-in-out",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "head/head-trans-out.target.gz",
       "negative": "head/head-trans-in.target.gz"
@@ -1969,6 +2347,7 @@
       "label": "head-triangular",
       "min": 0,
       "max": 1,
+      "manual_max": 2,
       "default": 0,
       "positive": "head/head-triangular.target.gz"
     },
@@ -1978,6 +2357,8 @@
       "label": "hip-scale-depth-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hip/hip-scale-depth-incr.target.gz",
       "negative": "hip/hip-scale-depth-decr.target.gz"
@@ -1988,6 +2369,8 @@
       "label": "hip-scale-horiz-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hip/hip-scale-horiz-incr.target.gz",
       "negative": "hip/hip-scale-horiz-decr.target.gz"
@@ -1998,6 +2381,8 @@
       "label": "hip-scale-vert-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hip/hip-scale-vert-incr.target.gz",
       "negative": "hip/hip-scale-vert-decr.target.gz"
@@ -2008,6 +2393,8 @@
       "label": "hip-trans-backward-forward",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hip/hip-trans-forward.target.gz",
       "negative": "hip/hip-trans-backward.target.gz"
@@ -2018,6 +2405,8 @@
       "label": "hip-trans-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hip/hip-trans-up.target.gz",
       "negative": "hip/hip-trans-down.target.gz"
@@ -2028,6 +2417,8 @@
       "label": "hip-trans-in-out",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hip/hip-trans-out.target.gz",
       "negative": "hip/hip-trans-in.target.gz"
@@ -2038,6 +2429,8 @@
       "label": "hip-waist-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "hip/hip-waist-up.target.gz",
       "negative": "hip/hip-waist-down.target.gz"
@@ -2048,6 +2441,8 @@
       "label": "leg-valgus-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/l-leg-valgus-incr.target.gz",
       "negative": "legs/l-leg-valgus-decr.target.gz"
@@ -2058,6 +2453,8 @@
       "label": "leg-valgus-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/r-leg-valgus-incr.target.gz",
       "negative": "legs/r-leg-valgus-decr.target.gz"
@@ -2068,6 +2465,8 @@
       "label": "lowerleg-fat-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/l-lowerleg-fat-incr.target.gz",
       "negative": "legs/l-lowerleg-fat-decr.target.gz"
@@ -2078,6 +2477,8 @@
       "label": "lowerleg-fat-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/r-lowerleg-fat-incr.target.gz",
       "negative": "legs/r-lowerleg-fat-decr.target.gz"
@@ -2088,6 +2489,8 @@
       "label": "lowerleg-muscle-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/l-lowerleg-muscle-incr.target.gz",
       "negative": "legs/l-lowerleg-muscle-decr.target.gz"
@@ -2098,6 +2501,8 @@
       "label": "lowerleg-muscle-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/r-lowerleg-muscle-incr.target.gz",
       "negative": "legs/r-lowerleg-muscle-decr.target.gz"
@@ -2108,6 +2513,8 @@
       "label": "lowerleg-scale-depth-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/l-lowerleg-scale-depth-incr.target.gz",
       "negative": "legs/l-lowerleg-scale-depth-decr.target.gz"
@@ -2118,6 +2525,8 @@
       "label": "lowerleg-scale-depth-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/r-lowerleg-scale-depth-incr.target.gz",
       "negative": "legs/r-lowerleg-scale-depth-decr.target.gz"
@@ -2128,6 +2537,8 @@
       "label": "lowerleg-scale-horiz-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/l-lowerleg-scale-horiz-incr.target.gz",
       "negative": "legs/l-lowerleg-scale-horiz-decr.target.gz"
@@ -2138,6 +2549,8 @@
       "label": "lowerleg-scale-horiz-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/r-lowerleg-scale-horiz-incr.target.gz",
       "negative": "legs/r-lowerleg-scale-horiz-decr.target.gz"
@@ -2148,6 +2561,8 @@
       "label": "lowerleg-scale-vert-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/l-lowerleg-scale-vert-incr.target.gz",
       "negative": "legs/l-lowerleg-scale-vert-decr.target.gz"
@@ -2158,6 +2573,8 @@
       "label": "lowerleg-scale-vert-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/r-lowerleg-scale-vert-incr.target.gz",
       "negative": "legs/r-lowerleg-scale-vert-decr.target.gz"
@@ -2168,6 +2585,8 @@
       "label": "lowerlegs-height-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/lowerlegs-height-incr.target.gz",
       "negative": "legs/lowerlegs-height-decr.target.gz"
@@ -2178,6 +2597,8 @@
       "label": "measure-calf-circ-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/measure-calf-circ-incr.target.gz",
       "negative": "legs/measure-calf-circ-decr.target.gz"
@@ -2188,6 +2609,8 @@
       "label": "measure-knee-circ-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/measure-knee-circ-incr.target.gz",
       "negative": "legs/measure-knee-circ-decr.target.gz"
@@ -2198,6 +2621,8 @@
       "label": "measure-lowerleg-height-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/measure-lowerleg-height-incr.target.gz",
       "negative": "legs/measure-lowerleg-height-decr.target.gz"
@@ -2208,6 +2633,8 @@
       "label": "measure-thigh-circ-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/measure-thigh-circ-incr.target.gz",
       "negative": "legs/measure-thigh-circ-decr.target.gz"
@@ -2218,6 +2645,8 @@
       "label": "measure-upperleg-height-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/measure-upperleg-height-incr.target.gz",
       "negative": "legs/measure-upperleg-height-decr.target.gz"
@@ -2228,6 +2657,8 @@
       "label": "upperleg-fat-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/l-upperleg-fat-incr.target.gz",
       "negative": "legs/l-upperleg-fat-decr.target.gz"
@@ -2238,6 +2669,8 @@
       "label": "upperleg-fat-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/r-upperleg-fat-incr.target.gz",
       "negative": "legs/r-upperleg-fat-decr.target.gz"
@@ -2248,6 +2681,8 @@
       "label": "upperleg-muscle-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/l-upperleg-muscle-incr.target.gz",
       "negative": "legs/l-upperleg-muscle-decr.target.gz"
@@ -2258,6 +2693,8 @@
       "label": "upperleg-muscle-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/r-upperleg-muscle-incr.target.gz",
       "negative": "legs/r-upperleg-muscle-decr.target.gz"
@@ -2268,6 +2705,8 @@
       "label": "upperleg-scale-depth-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/l-upperleg-scale-depth-incr.target.gz",
       "negative": "legs/l-upperleg-scale-depth-decr.target.gz"
@@ -2278,6 +2717,8 @@
       "label": "upperleg-scale-depth-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/r-upperleg-scale-depth-incr.target.gz",
       "negative": "legs/r-upperleg-scale-depth-decr.target.gz"
@@ -2288,6 +2729,8 @@
       "label": "upperleg-scale-horiz-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/l-upperleg-scale-horiz-incr.target.gz",
       "negative": "legs/l-upperleg-scale-horiz-decr.target.gz"
@@ -2298,6 +2741,8 @@
       "label": "upperleg-scale-horiz-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/r-upperleg-scale-horiz-incr.target.gz",
       "negative": "legs/r-upperleg-scale-horiz-decr.target.gz"
@@ -2308,6 +2753,8 @@
       "label": "upperleg-scale-vert-decr-incr (left)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/l-upperleg-scale-vert-incr.target.gz",
       "negative": "legs/l-upperleg-scale-vert-decr.target.gz"
@@ -2318,6 +2765,8 @@
       "label": "upperleg-scale-vert-decr-incr (right)",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/r-upperleg-scale-vert-incr.target.gz",
       "negative": "legs/r-upperleg-scale-vert-decr.target.gz"
@@ -2328,6 +2777,8 @@
       "label": "upperlegs-height-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "legs/upperlegs-height-incr.target.gz",
       "negative": "legs/upperlegs-height-decr.target.gz"
@@ -2338,6 +2789,8 @@
       "label": "mouth-angles-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-angles-up.target.gz",
       "negative": "mouth/mouth-angles-down.target.gz"
@@ -2348,6 +2801,8 @@
       "label": "mouth-cupidsbow-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-cupidsbow-incr.target.gz",
       "negative": "mouth/mouth-cupidsbow-decr.target.gz"
@@ -2358,6 +2813,8 @@
       "label": "mouth-cupidsbow-width-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-cupidsbow-width-incr.target.gz",
       "negative": "mouth/mouth-cupidsbow-width-decr.target.gz"
@@ -2368,6 +2825,8 @@
       "label": "mouth-dimples-in-out",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-dimples-out.target.gz",
       "negative": "mouth/mouth-dimples-in.target.gz"
@@ -2378,6 +2837,8 @@
       "label": "mouth-laugh-lines-in-out",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-laugh-lines-out.target.gz",
       "negative": "mouth/mouth-laugh-lines-in.target.gz"
@@ -2388,6 +2849,8 @@
       "label": "mouth-lowerlip-ext-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-lowerlip-ext-up.target.gz",
       "negative": "mouth/mouth-lowerlip-ext-down.target.gz"
@@ -2398,6 +2861,8 @@
       "label": "mouth-lowerlip-height-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-lowerlip-height-incr.target.gz",
       "negative": "mouth/mouth-lowerlip-height-decr.target.gz"
@@ -2408,6 +2873,8 @@
       "label": "mouth-lowerlip-middle-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-lowerlip-middle-up.target.gz",
       "negative": "mouth/mouth-lowerlip-middle-down.target.gz"
@@ -2418,6 +2885,8 @@
       "label": "mouth-lowerlip-volume-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-lowerlip-volume-incr.target.gz",
       "negative": "mouth/mouth-lowerlip-volume-decr.target.gz"
@@ -2428,6 +2897,8 @@
       "label": "mouth-lowerlip-width-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-lowerlip-width-incr.target.gz",
       "negative": "mouth/mouth-lowerlip-width-decr.target.gz"
@@ -2438,6 +2909,8 @@
       "label": "mouth-philtrum-volume-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-philtrum-volume-incr.target.gz",
       "negative": "mouth/mouth-philtrum-volume-decr.target.gz"
@@ -2448,6 +2921,8 @@
       "label": "mouth-scale-depth-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-scale-depth-incr.target.gz",
       "negative": "mouth/mouth-scale-depth-decr.target.gz"
@@ -2458,6 +2933,8 @@
       "label": "mouth-scale-horiz-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-scale-horiz-incr.target.gz",
       "negative": "mouth/mouth-scale-horiz-decr.target.gz"
@@ -2468,6 +2945,8 @@
       "label": "mouth-scale-vert-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-scale-vert-incr.target.gz",
       "negative": "mouth/mouth-scale-vert-decr.target.gz"
@@ -2478,6 +2957,8 @@
       "label": "mouth-trans-backward-forward",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-trans-forward.target.gz",
       "negative": "mouth/mouth-trans-backward.target.gz"
@@ -2488,6 +2969,8 @@
       "label": "mouth-trans-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-trans-up.target.gz",
       "negative": "mouth/mouth-trans-down.target.gz"
@@ -2498,6 +2981,8 @@
       "label": "mouth-trans-in-out",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-trans-out.target.gz",
       "negative": "mouth/mouth-trans-in.target.gz"
@@ -2508,6 +2993,8 @@
       "label": "mouth-upperlip-ext-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-upperlip-ext-up.target.gz",
       "negative": "mouth/mouth-upperlip-ext-down.target.gz"
@@ -2518,6 +3005,8 @@
       "label": "mouth-upperlip-height-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-upperlip-height-incr.target.gz",
       "negative": "mouth/mouth-upperlip-height-decr.target.gz"
@@ -2528,6 +3017,8 @@
       "label": "mouth-upperlip-middle-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-upperlip-middle-up.target.gz",
       "negative": "mouth/mouth-upperlip-middle-down.target.gz"
@@ -2538,6 +3029,8 @@
       "label": "mouth-upperlip-volume-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-upperlip-volume-incr.target.gz",
       "negative": "mouth/mouth-upperlip-volume-decr.target.gz"
@@ -2548,6 +3041,8 @@
       "label": "mouth-upperlip-width-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "mouth/mouth-upperlip-width-incr.target.gz",
       "negative": "mouth/mouth-upperlip-width-decr.target.gz"
@@ -2558,6 +3053,8 @@
       "label": "measure-neck-circ-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "neck/measure-neck-circ-incr.target.gz",
       "negative": "neck/measure-neck-circ-decr.target.gz"
@@ -2568,6 +3065,8 @@
       "label": "measure-neck-height-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "neck/measure-neck-height-incr.target.gz",
       "negative": "neck/measure-neck-height-decr.target.gz"
@@ -2578,6 +3077,8 @@
       "label": "neck-back-scale-depth-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "neck/neck-back-scale-depth-incr.target.gz",
       "negative": "neck/neck-back-scale-depth-decr.target.gz"
@@ -2588,6 +3089,8 @@
       "label": "neck-double-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "neck/neck-double-incr.target.gz",
       "negative": "neck/neck-double-decr.target.gz"
@@ -2598,6 +3101,8 @@
       "label": "neck-scale-depth-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "neck/neck-scale-depth-incr.target.gz",
       "negative": "neck/neck-scale-depth-decr.target.gz"
@@ -2608,6 +3113,8 @@
       "label": "neck-scale-horiz-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "neck/neck-scale-horiz-incr.target.gz",
       "negative": "neck/neck-scale-horiz-decr.target.gz"
@@ -2618,6 +3125,8 @@
       "label": "neck-scale-vert-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "neck/neck-scale-vert-incr.target.gz",
       "negative": "neck/neck-scale-vert-decr.target.gz"
@@ -2628,6 +3137,8 @@
       "label": "neck-trans-backward-forward",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "neck/neck-trans-forward.target.gz",
       "negative": "neck/neck-trans-backward.target.gz"
@@ -2638,6 +3149,8 @@
       "label": "neck-trans-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "neck/neck-trans-up.target.gz",
       "negative": "neck/neck-trans-down.target.gz"
@@ -2648,6 +3161,8 @@
       "label": "neck-trans-in-out",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "neck/neck-trans-out.target.gz",
       "negative": "neck/neck-trans-in.target.gz"
@@ -2658,6 +3173,8 @@
       "label": "nose-base-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-base-up.target.gz",
       "negative": "nose/nose-base-down.target.gz"
@@ -2668,6 +3185,8 @@
       "label": "nose-compression-compress-uncompress",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-compression-uncompress.target.gz",
       "negative": "nose/nose-compression-compress.target.gz"
@@ -2678,6 +3197,8 @@
       "label": "nose-curve-concave-convex",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-curve-convex.target.gz",
       "negative": "nose/nose-curve-concave.target.gz"
@@ -2688,6 +3209,8 @@
       "label": "nose-flaring-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-flaring-incr.target.gz",
       "negative": "nose/nose-flaring-decr.target.gz"
@@ -2698,6 +3221,8 @@
       "label": "nose-greek-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-greek-incr.target.gz",
       "negative": "nose/nose-greek-decr.target.gz"
@@ -2708,6 +3233,8 @@
       "label": "nose-hump-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-hump-incr.target.gz",
       "negative": "nose/nose-hump-decr.target.gz"
@@ -2718,6 +3245,8 @@
       "label": "nose-nostrils-angle-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-nostrils-angle-up.target.gz",
       "negative": "nose/nose-nostrils-angle-down.target.gz"
@@ -2728,6 +3257,8 @@
       "label": "nose-nostrils-width-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-nostrils-width-incr.target.gz",
       "negative": "nose/nose-nostrils-width-decr.target.gz"
@@ -2738,6 +3269,8 @@
       "label": "nose-point-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-point-up.target.gz",
       "negative": "nose/nose-point-down.target.gz"
@@ -2748,6 +3281,8 @@
       "label": "nose-point-width-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-point-width-incr.target.gz",
       "negative": "nose/nose-point-width-decr.target.gz"
@@ -2758,6 +3293,8 @@
       "label": "nose-scale-depth-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-scale-depth-incr.target.gz",
       "negative": "nose/nose-scale-depth-decr.target.gz"
@@ -2768,6 +3305,8 @@
       "label": "nose-scale-horiz-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-scale-horiz-incr.target.gz",
       "negative": "nose/nose-scale-horiz-decr.target.gz"
@@ -2778,6 +3317,8 @@
       "label": "nose-scale-vert-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-scale-vert-incr.target.gz",
       "negative": "nose/nose-scale-vert-decr.target.gz"
@@ -2788,6 +3329,8 @@
       "label": "nose-septumangle-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-septumangle-incr.target.gz",
       "negative": "nose/nose-septumangle-decr.target.gz"
@@ -2798,6 +3341,8 @@
       "label": "nose-trans-backward-forward",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-trans-forward.target.gz",
       "negative": "nose/nose-trans-backward.target.gz"
@@ -2808,6 +3353,8 @@
       "label": "nose-trans-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-trans-up.target.gz",
       "negative": "nose/nose-trans-down.target.gz"
@@ -2818,6 +3365,8 @@
       "label": "nose-trans-in-out",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-trans-out.target.gz",
       "negative": "nose/nose-trans-in.target.gz"
@@ -2828,6 +3377,8 @@
       "label": "nose-volume-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-volume-incr.target.gz",
       "negative": "nose/nose-volume-decr.target.gz"
@@ -2838,6 +3389,8 @@
       "label": "nose-width1-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-width1-incr.target.gz",
       "negative": "nose/nose-width1-decr.target.gz"
@@ -2848,6 +3401,8 @@
       "label": "nose-width2-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-width2-incr.target.gz",
       "negative": "nose/nose-width2-decr.target.gz"
@@ -2858,6 +3413,8 @@
       "label": "nose-width3-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "nose/nose-width3-incr.target.gz",
       "negative": "nose/nose-width3-decr.target.gz"
@@ -2868,6 +3425,8 @@
       "label": "bulge-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "pelvis/bulge-incr.target.gz",
       "negative": "pelvis/bulge-decr.target.gz"
@@ -2878,6 +3437,8 @@
       "label": "pelvis-tone-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "pelvis/pelvis-tone-incr.target.gz",
       "negative": "pelvis/pelvis-tone-decr.target.gz"
@@ -2888,6 +3449,8 @@
       "label": "stomach-navel-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "stomach/stomach-navel-up.target.gz",
       "negative": "stomach/stomach-navel-down.target.gz"
@@ -2898,6 +3461,8 @@
       "label": "stomach-navel-in-out",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "stomach/stomach-navel-out.target.gz",
       "negative": "stomach/stomach-navel-in.target.gz"
@@ -2908,6 +3473,8 @@
       "label": "stomach-pregnant-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "stomach/stomach-pregnant-incr.target.gz",
       "negative": "stomach/stomach-pregnant-decr.target.gz"
@@ -2918,6 +3485,8 @@
       "label": "stomach-tone-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "stomach/stomach-tone-incr.target.gz",
       "negative": "stomach/stomach-tone-decr.target.gz"
@@ -2928,6 +3497,8 @@
       "label": "measure-bust-circ-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "torso/measure-bust-circ-incr.target.gz",
       "negative": "torso/measure-bust-circ-decr.target.gz"
@@ -2938,6 +3509,8 @@
       "label": "measure-frontchest-dist-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "torso/measure-frontchest-dist-incr.target.gz",
       "negative": "torso/measure-frontchest-dist-decr.target.gz"
@@ -2948,6 +3521,8 @@
       "label": "measure-hips-circ-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "torso/measure-hips-circ-incr.target.gz",
       "negative": "torso/measure-hips-circ-decr.target.gz"
@@ -2958,6 +3533,8 @@
       "label": "measure-napetowaist-dist-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "torso/measure-napetowaist-dist-incr.target.gz",
       "negative": "torso/measure-napetowaist-dist-decr.target.gz"
@@ -2968,6 +3545,8 @@
       "label": "measure-shoulder-dist-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "torso/measure-shoulder-dist-incr.target.gz",
       "negative": "torso/measure-shoulder-dist-decr.target.gz"
@@ -2978,6 +3557,8 @@
       "label": "measure-underbust-circ-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "torso/measure-underbust-circ-incr.target.gz",
       "negative": "torso/measure-underbust-circ-decr.target.gz"
@@ -2988,6 +3569,8 @@
       "label": "measure-waist-circ-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "torso/measure-waist-circ-incr.target.gz",
       "negative": "torso/measure-waist-circ-decr.target.gz"
@@ -2998,6 +3581,8 @@
       "label": "measure-waisttohip-dist-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "torso/measure-waisttohip-dist-incr.target.gz",
       "negative": "torso/measure-waisttohip-dist-decr.target.gz"
@@ -3008,6 +3593,8 @@
       "label": "torso-muscle-dorsi-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "torso/torso-muscle-dorsi-incr.target.gz",
       "negative": "torso/torso-muscle-dorsi-decr.target.gz"
@@ -3018,6 +3605,8 @@
       "label": "torso-muscle-pectoral-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "torso/torso-muscle-pectoral-incr.target.gz",
       "negative": "torso/torso-muscle-pectoral-decr.target.gz"
@@ -3028,6 +3617,8 @@
       "label": "torso-scale-depth-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "torso/torso-scale-depth-incr.target.gz",
       "negative": "torso/torso-scale-depth-decr.target.gz"
@@ -3038,6 +3629,8 @@
       "label": "torso-scale-horiz-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "torso/torso-scale-horiz-incr.target.gz",
       "negative": "torso/torso-scale-horiz-decr.target.gz"
@@ -3048,6 +3641,8 @@
       "label": "torso-scale-vert-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "torso/torso-scale-vert-incr.target.gz",
       "negative": "torso/torso-scale-vert-decr.target.gz"
@@ -3058,6 +3653,8 @@
       "label": "torso-trans-backward-forward",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "torso/torso-trans-forward.target.gz",
       "negative": "torso/torso-trans-backward.target.gz"
@@ -3068,6 +3665,8 @@
       "label": "torso-trans-down-up",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "torso/torso-trans-up.target.gz",
       "negative": "torso/torso-trans-down.target.gz"
@@ -3078,6 +3677,8 @@
       "label": "torso-trans-in-out",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "torso/torso-trans-out.target.gz",
       "negative": "torso/torso-trans-in.target.gz"
@@ -3088,6 +3689,8 @@
       "label": "torso-vshape-decr-incr",
       "min": -1,
       "max": 1,
+      "manual_min": -2,
+      "manual_max": 2,
       "default": 0,
       "positive": "torso/torso-vshape-incr.target.gz",
       "negative": "torso/torso-vshape-decr.target.gz"
@@ -3434,5 +4037,10 @@
       "default": 0,
       "distal": "finger_pitch"
     }
-  ]
+  ],
+  "surface_controls": [
+    {"id":"surface/ribcage_lift_mm","label":"Ribcage lift (mm)","panel":"breast","min":-12,"max":18,"default":0},
+    {"id": "surface/chest_rigid_lift_mm", "label": "Chest lift (mm, preserves form)", "panel": "breast", "min": -18, "max": 24, "default": 0},
+    {"id": "surface/upper_chest_depth_mm", "label": "Upper chest depth (mm)", "panel": "breast", "min": -18, "max": 12, "default": 0},
+{"id": "surface/breast_yaw_degrees", "label": "Chest tip direction (degrees)", "panel": "Breasts", "min": -15, "max": 15, "default": 0, "step": 0.1, "description": "Negative turns towards the centre; positive turns outwards. Firmness is unchanged."}]
 }

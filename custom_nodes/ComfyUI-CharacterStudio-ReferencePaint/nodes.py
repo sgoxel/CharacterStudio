@@ -13,75 +13,6 @@ from .front_voxel import CharacterStudioFrontVoxelPaint, CharacterStudioFrontVox
 FILE_TYPES = 'FILE_3D_GLB,FILE_3D'
 
 
-def _symmetric_body(template, fitted):
-    """Pair on the undeformed MPFB template, including duplicate UV vertices."""
-    from scipy.spatial import cKDTree
-    from . import glb_io
-    def unpack(data):
-        doc, buf = glb_io.read_glb(data)
-        g = glb_io.primitives(doc, buf)[0]
-        attrs = doc['meshes'][g['mesh']]['primitives'][g['primitive']]['attributes']
-        return doc, buf, attrs, g['indices'], glb_io.accessor(doc, buf, attrs['POSITION'])
-
-    _, _, _, faces, rest = unpack(template)
-    doc, buf, attrs, tri, pos = unpack(fitted)
-    if rest.shape != pos.shape or not np.array_equal(faces, tri):
-        raise ValueError('Stage 4 symmetry requires unchanged MPFB topology')
-    unique, weld = np.unique(rest.astype(float), axis=0, return_inverse=True)
-    weld = weld.reshape(-1)
-    height = np.ptp(unique[:, 1])
-    if not height > 0:
-        raise ValueError('Invalid MPFB template height')
-    # Local MPFB coordinates, before the scene registration transform.
-    mirror = np.array([-1., 1., 1.])
-    distance, partner = cKDTree(unique).query(unique * mirror)
-    depth = (unique[:, 1].max() - unique[:, 1]) / height
-    head = (depth < .145) & (abs(unique[:, 0]) < .085 * height)
-    body = ~head
-    matched = (partner[partner] == np.arange(len(unique))) & (distance < .003 * height)
-    if not np.all(matched[body]) or np.any(head[partner[body]]):
-        raise ValueError('Cannot safely mirror this MPFB template: unpaired body vertices')
-    count = np.bincount(weld)
-    mean = np.column_stack([np.bincount(weld, weights=v)/count for v in pos.T])
-    target = (mean + mean[partner]*mirror)*.5
-    use = body[weld]
-    result = pos.copy()
-    result[use] = target[weld[use]]
-    def cross(v):
-        a, b, c = v[tri].transpose(1, 0, 2).astype(float)
-        return np.cross(b-a, c-a)
-    old, new = cross(pos), cross(result)
-    area = np.linalg.norm(old, axis=1)
-    if not np.isfinite(result).all() or np.any((area > 1e-12) & (
-            ((old*new).sum(1) <= 0) | (np.linalg.norm(new, axis=1) < .1*area))):
-        raise ValueError('Stage 4 symmetry would fold or collapse a triangle')
-    normals = glb_io.accessor(doc, buf, attrs['NORMAL'])
-    affected = np.any(result != pos, axis=1)[tri].any(axis=1)
-    update = use & np.isin(weld, weld[tri[affected]])
-    sums = np.zeros_like(unique)
-    for corner in tri.T:
-        np.add.at(sums, weld[corner], new)
-    length = np.linalg.norm(sums, axis=1)
-    update &= length[weld] > 1e-12
-    ids = weld[update]
-    n = sums[ids]/length[ids, None]
-    normals[update] = n*np.where((n*normals[update]).sum(1)<0, -1., 1.)[:, None]
-    data = bytearray(buf)
-    for name, values in [('POSITION', result), ('NORMAL', normals)]:
-        acc = doc['accessors'][attrs[name]]
-        view = doc['bufferViews'][acc['bufferView']]
-        if acc['componentType'] != 5126 or acc['type'] != 'VEC3':
-            raise ValueError('Expected MPFB float32 vertex attributes')
-        start = view.get('byteOffset', 0) + acc.get('byteOffset', 0)
-        np.ndarray(values.shape, '<f4', data, start, (view.get('byteStride', 12), 4))[:] = values
-        if name == 'POSITION':
-            acc.update(min=values.min(0).tolist(), max=values.max(0).tolist())
-    return glb_io._write(doc, bytes(data), []), {
-        'mode': 'template_pair_average', 'body_vertices': int(use.sum()),
-        'head_vertices_preserved': int((~use).sum()),
-        'max_move': float(np.linalg.norm(result-pos, axis=1).max())}
-
-
 def _file_bytes(model):
     if (getattr(model, 'format', None) or 'glb') != 'glb':
         raise ValueError(f"A GLB model is needed, got {getattr(model, 'format', None)!r}")
@@ -195,7 +126,8 @@ class CharacterStudioReferencePaint:
                 elif not config.get('hand_plane_and_bust_curve'):
                     pose=[r for r in pose if r.get('distal') in (None,'wrist_pitch')]
                 controls=schema['controls']+pose
-                by_id={r['id']:r for r in controls}
+                surface={r['id']:r for r in schema.get('surface_controls',[])}
+                by_id={r['id']:r for r in controls}|surface
                 settings=json.loads(mesh_fit_adjustments or '{}')
                 requested=settings.get('mpfb_profile',{})
                 if not isinstance(requested,dict) or requested.keys()-by_id.keys()-schema['aliases'].keys():
@@ -206,11 +138,23 @@ class CharacterStudioReferencePaint:
                         raise ValueError(f'Invalid native MPFB value: {key}')
                     for target in schema['aliases'].get(key,[key]):
                         field=by_id[target]
-                        if not field['min']<=value<=field['max']:
-                            raise ValueError(f'Native MPFB value out of range: {key}')
+                        bounds=(field['min'],field['max']) if settings.get('mpfb_operation')=='auto' else (
+                            field.get('manual_min',field['min']),field.get('manual_max',field['max']))
+                        if not bounds[0]<=value<=bounds[1]:
+                            raise ValueError(f'Native MPFB value out of range: {key} ({bounds[0]} to {bounds[1]})')
                         weights[target]=float(value)
                 # Detailed left/right controls take precedence over migrated summary presets.
                 weights.update({k:float(v) for k,v in requested.items() if k in by_id})
+                yaw=weights.pop('surface/breast_yaw_degrees',0.)
+                lift_key='surface/chest_rigid_lift_mm'
+                upper_key='surface/upper_chest_depth_mm'
+                lift=weights.pop(lift_key,0.)
+                upper=weights.pop(upper_key,0.)
+                rib_key='surface/ribcage_lift_mm'
+                ribs=weights.pop(rib_key,0.)
+                chest_enabled=config.get('chest_profile_alignment')=='rigid_core_v1'
+                if not chest_enabled and (lift or upper or ribs):
+                    raise ValueError('Chest alignment is not enabled in this graph.')
                 project=Path(mpfb_native_project or editor['template']).resolve()
                 projects=Path(editor['character_root']).resolve()
                 if mpfb_native_project and (not project.is_relative_to(projects)
@@ -245,6 +189,7 @@ class CharacterStudioReferencePaint:
                             if row.size>1:result.extend([[view,float(f),'left',(centre-row[0])/H],
                                                          [view,float(f),'right',(row[-1]-centre)/H]])
                         return result
+                    head_reference=[]
                     features=samples(outline(reference),'front')
                     sources=['Stage 3 Qwen front: full left and right outline edges']
                     try:
@@ -257,10 +202,49 @@ class CharacterStudioReferencePaint:
                         if any(abs(L[k]-R[k])>.025 for k in L):raise ValueError('Side widths disagree on major landmarks')
                         lf=samples(outline(left,ml),'left');rf=samples(outline(right,mr),'right')
                         features.extend(lf+rf)
+                        if config.get('native_head_profile_fit')=='position_then_depth':
+                            head_profiles=[]
+                            for name, image, guide in (('left',left,ml),('right',right,mr)):
+                                mask=outline(image,guide)
+                                yy,xx=np.where(mask)
+                                top,bottom=int(yy.min()),int(yy.max())
+                                height=bottom-top
+                                centre=(float(xx.min())+float(xx.max()))*.5
+                                for f in (.882,.893,.904,.915,.926,.937,.948,.959,.970):
+                                    hits=np.flatnonzero(mask[round(bottom-height*f)])
+                                    if len(hits)<height*.045 or hits[-1]-hits[0]>height*.22:
+                                        continue
+                                    if len(hits)<.90*(hits[-1]-hits[0]+1):
+                                        continue
+                                    head_profiles.extend(((name,f,'left',(centre-hits[0])/height),
+                                                          (name,f,'right',(hits[-1]-centre)/height)))
+                            left_rows={r[1]:r[3] for r in head_profiles if r[0]=='left' and r[2]=='left'}
+                            right_rows={r[1]:r[3] for r in head_profiles if r[0]=='right' and r[2]=='right'}
+                            matched=left_rows.keys()&right_rows.keys()
+                            if len(matched)>=7 and max(abs(left_rows[k]-right_rows[k]) for k in matched)<.003:
+                                head_reference=[r for r in head_profiles if r[1] in matched]
                         sources.append('Stage 3 Qwen left and right: each full front and back contour, scored independently')
                     except ValueError as exc:
                         raise ValueError(f'Exact fit needs both valid Stage 3 sides: {exc}') from exc
                     measured={'features':features,'references':sources,'separate_face_shape':bool(config.get('separate_face_shape'))}
+                    if chest_enabled:
+                        # Preserve chosen shape; auto adjusts placement with the separate bounded local surface fields.
+                        measured['chest_form_held']=[r['id'] for r in controls if
+                            r['id'].startswith('breast/') or r['id'] in (
+                            'phenotype/cupsize','phenotype/firmness','torso/measure-bust-circ-decr-incr',
+                            'torso/measure-underbust-circ-decr-incr','torso/measure-frontchest-dist-decr-incr',
+                            'torso/torso-muscle-pectoral-decr-incr')]
+                        chest_rows=[]
+                        for name,image,mask in (('left',left,ml),('right',right,mr)):
+                            im=outline(image,mask)
+                            y,x=np.where(im);lo,hi=y.min(),y.max();hh=hi-lo;mid=(x.max()+x.min())*.5
+                            for f in np.linspace(.651,.797,37):
+                                hit=np.flatnonzero(im[round(hi-hh*f)])
+                                if len(hit)<.036*hh or len(hit)<.92*(hit[-1]-hit[0]+1):continue
+                                chest_rows.extend(((name,float(f),'left',(mid-hit[0])/hh),
+                                                   (name,float(f),'right',(hit[-1]-mid)/hh)))
+                        if chest_rows:measured['native_chest_shape_curve']=chest_rows
+                    if head_reference: measured['head_profile']=head_reference
                     if config.get('pose_fit_order')=='detected_pose_then_shape':
                         # Detect the visible center of the two outstretched arms in front;
                         # both side profiles contribute lower-body centers below the arms.
@@ -351,9 +335,17 @@ class CharacterStudioReferencePaint:
                     else:
                         opening={'state':'off','reason':'Manual fit or option disabled','applied_lift_px':0}
                     profile_receipt['local_inner_opening']=opening
+                before_contours=raw
                 if auto and config.get('adaptive_contour_refinement')=='measured_torso_and_arms':
+                    lock=None
+                    if chest_enabled:
+                        from . import glb_io
+                        sd,sb=glb_io.read_glb(original)
+                        st=glb_io.primitives(sd,sb)[0]
+                        lw,uw,_=paint_core.mpfb_chest_alignment_weights(st['world'])
+                        lock=np.maximum(np.clip(lw*3.,0.,1.),np.clip(uw*3.,0.,1.))
                     raw,refinement=paint_core.mpfb_refine_body_contours(
-                        raw,reference,_image_array(mpfb_depth_left),_image_array(mpfb_depth_left_mask),config['camera'])
+                        raw,reference,_image_array(mpfb_depth_left),_image_array(mpfb_depth_left_mask),config['camera'],lock)
                     profile_receipt['adaptive_contour_refinement']=refinement
                 if config.get('native_eye_shape_fit')=='fixed_head_globes_only':
                     if auto and settings.get('native_eye_shape_fit',True) is not False and front_eye_mask is not None:
@@ -370,9 +362,41 @@ class CharacterStudioReferencePaint:
                     else:
                         eye_fit={'status':'off','reason':'Manual fit, eye fit disabled, or no reference eye mask.'}
                     profile_receipt['native_eye_shape_fit']=eye_fit
-                if config.get('chest_bilateral_balance') == 'equal_weight_profiles':
-                    raw, profile_receipt['body_symmetry'] = _symmetric_body(original, raw)
+                if config.get('directional_body_mirror'):
+                    try:
+                        raw, symmetry = paint_core.mpfb_directional_body_mirror(
+                            original, raw, config['directional_body_mirror'])
+                    except ValueError as exc:
+                        if not (auto and chest_enabled and before_contours is not raw and
+                                'symmetry guard refused fit' in str(exc) and
+                                config.get('native_eye_shape_fit')!='fixed_head_globes_only'):
+                            raise
+                        # The optional contour adjustment must not make directional symmetry fail.
+                        # Retry the guarded mirror on the native fit instead of weakening the guard.
+                        raw,symmetry=paint_core.mpfb_directional_body_mirror(
+                            original,before_contours,config['directional_body_mirror'])
+                        profile_receipt['adaptive_contour_refinement']={'status':'rejected',
+                            'reason':'Optional contour adjustment would damage mirrored mesh.'}
+                    profile_receipt['directional_body_mirror'] = symmetry
                     profile_receipt['depth_cm'] = paint_core.mpfb_body_depth(raw)
+                    print(f'[Character Studio] Stage 26 directional body symmetry: {symmetry}',flush=True)
+                yaw_key='surface/breast_yaw_degrees'
+                if yaw_key in surface:
+                    profile_receipt['default'][yaw_key]={'value':0.}
+                    profile_receipt['before'][yaw_key]={'value':0.}
+                    profile_receipt['applied'][yaw_key]={'value':yaw}
+                    if yaw:
+                        raw, yaw_receipt = paint_core.mpfb_chest_yaw(original, raw, yaw)
+                        profile_receipt['chest_yaw']=yaw_receipt
+                if chest_enabled:
+                    masks=(_image_array(mpfb_depth_left_mask),_image_array(mpfb_depth_right_mask)) if auto else None
+                    raw,chest=paint_core.mpfb_chest_alignment(original,raw,0. if auto else lift,
+                        0. if auto else upper,masks,rib_mm=0. if auto else ribs)
+                    for key,name in ((lift_key,'lift_mm'),(upper_key,'upper_depth_mm'),(rib_key,'ribcage_lift_mm')):
+                        for state in ('default','before'):profile_receipt[state][key]={'value':0.}
+                        profile_receipt['applied'][key]={'value':chest[name]}
+                    profile_receipt['chest_alignment']=chest
+                    profile_receipt['depth_cm']=paint_core.mpfb_body_depth(raw)
                 morph={'method':'native_mpfb_sliders','frozen_camera':config['camera'],
                         'body_profile':profile_receipt}
                 alignment_review,alignment_overlay=paint_core.mpfb_front_fit_review(

@@ -13,6 +13,10 @@ paint/preview is Stage 9 (ID 28); albedo extraction is Stage 4 (ID 65).
 The Stage 9 Harmonizer is a controlled trial; Projection Blender is not connected.
 The remaining master graphs cover the separate creation and asset workflows.
 
+## Stage 5 body fitting (ID 26)
+
+The browser preview includes fit markers and manual Chest lift, Upper chest depth and Ribcage lift. The active graph fits Cup size and Breast firmness jointly before local alignment and rejects candidates that worsen the upper slope. A clothed image is not a precise anatomical calibration. Slider previews are drafts; Apply writes the mesh through ComfyUI.
+
 ## Local runtime
 
 The working installation keeps its own Blender + MPFB, ComfyUI, GPU models,

@@ -7,7 +7,7 @@ import { createAnimationBar } from "/web/animateui.js";
 
 /*
  * Reusable 3D viewer for Character Studio (ported from the ComfyUI head/body node review).
- * Models are drawn unlit, keeping their texture or vertex colours, with an orthographic camera.
+ * Models keep their unlit display by default; opt-in mesh inspections can use a shaded clay override.
  * The view is re-rendered only when something changes (no animation loop), which suits phones and tablets.
  *
  *   const viewer = createViewer3D({ toolbar: true, closeUp: true });
@@ -81,7 +81,7 @@ function segmentButton(label, title) {
   return button;
 }
 
-export function createViewer3D({ toolbar = true, closeUp: closeUpButton = true, animations = false, frameMargin = 0, transparent = false } = {}) {
+export function createViewer3D({ toolbar = true, closeUp: closeUpButton = true, animations = false, frameMargin = 0, transparent = false, inspectLighting = false } = {}) {
   const root = document.createElement("div");
   root.className = "v3d";
 
@@ -131,6 +131,23 @@ export function createViewer3D({ toolbar = true, closeUp: closeUpButton = true, 
   const scene = new THREE.Scene();
   scene.background = transparent ? null : new THREE.Color(BACKGROUND);
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.001, 100);
+  // This scene-only material shows surface form, never rewriting the saved GLB or its textures.
+  const clay = inspectLighting ? new THREE.MeshLambertMaterial({
+    color: 0xa9b5c8, side: THREE.DoubleSide,
+  }) : null;
+  if (clay) {
+    scene.add(camera);
+    scene.add(new THREE.HemisphereLight(0xf4f8ff, 0x77849d, 0.76));
+    for (const [color, strength, x, y, z] of [
+      [0xfff2e5, 2.0, -3, 4, 4],
+      [0xc9dcff, 0.62, 3, 1, 1.8],
+    ]) {
+      const light = new THREE.DirectionalLight(color, strength);
+      light.position.set(x, y, z);
+      light.target.position.set(0, 0, -1);
+      camera.add(light, light.target);
+    }
+  }
   const grid = new THREE.GridHelper(2, 20, GRID_MAJOR, GRID_MINOR);
   scene.add(grid);
   const loader = new GLTFLoader().setDRACOLoader(dracoLoader);
@@ -138,6 +155,30 @@ export function createViewer3D({ toolbar = true, closeUp: closeUpButton = true, 
   const progress = new Map(); // key -> 0..1, or -1 when the size is unknown
   const state = { view: DEFAULT_VIEW, closeUp: false, span: 1, fitted: false, disposed: false, token: 0, ortho: null };
   let controls = null;
+  let shaded = false;
+
+  function useInspectionMaterial(group, on) {
+    if (!clay) return;
+    group.traverse(object => {
+      if (!object.isMesh) return;
+      const original = object.userData.csPreviewMaterial;
+      if (on && !original) {
+        object.userData.csPreviewMaterial = object.material;
+        object.material = Array.isArray(object.material) ? object.material.map(() => clay) : clay;
+      } else if (!on && original) {
+        object.material = original;
+        delete object.userData.csPreviewMaterial;
+      }
+    });
+  }
+
+  function setShaded(on) {
+    if (!clay || shaded === Boolean(on)) return;
+    shaded = Boolean(on);
+    root.dataset.meshLighting = shaded ? "studio" : "flat";
+    for (const { group } of models.values()) useInspectionMaterial(group, shaded);
+    render();
+  }
 
   if (renderer) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -434,6 +475,7 @@ export function createViewer3D({ toolbar = true, closeUp: closeUpButton = true, 
     const entry = models.get(key);
     if (!entry) return;
     scene.remove(entry.group);
+    useInspectionMaterial(entry.group, false);
     disposeTree(entry.group);
     models.delete(key);
   }
@@ -461,6 +503,7 @@ export function createViewer3D({ toolbar = true, closeUp: closeUpButton = true, 
       progress.delete(key);
       showProgress();
       unlit(gltf.scene);
+      useInspectionMaterial(gltf.scene, shaded);
       const group = new THREE.Group();
       group.name = key;
       group.add(gltf.scene);
@@ -535,6 +578,7 @@ export function createViewer3D({ toolbar = true, closeUp: closeUpButton = true, 
     for (const key of [...models.keys()]) disposeModel(key);
     progress.clear();
     controls?.dispose();
+    clay?.dispose();
     grid.geometry.dispose();
     grid.material.dispose();
     scene.remove(grid);
@@ -562,6 +606,7 @@ export function createViewer3D({ toolbar = true, closeUp: closeUpButton = true, 
     isOrtho: () => Boolean(state.ortho),
     boundsOf,
     setToolbarVisible,
+    setShaded,
     currentView: () => state.view,
     hasModels: () => visibleSignature() !== "",
     dispose,

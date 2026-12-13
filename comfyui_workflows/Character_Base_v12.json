@@ -1,8 +1,8 @@
 {
   "id": "f9fc1dd4-c49c-5a4f-a048-babc84bcb05e",
   "revision": 41,
-  "last_node_id": 7619,
-  "last_link_id": 12340,
+  "last_node_id": 7705,
+  "last_link_id": 12357,
   "nodes": [
     {
       "id": 2347,
@@ -1186,7 +1186,7 @@
         "flat_green_control",
         1.0,
         233.0,
-        "{\"mode\":\"native_mpfb_sliders\",\"camera\":{\"scale\":2908.399771002922,\"offset\":[3073.5,5487.4718099324255]},\"alignment_review\":true,\"native_mpfb\":{\"blender\":\"__BLENDER_EXE__\",\"character_root\":\"__STUDIO_ROOT__/output\",\"template\":\"__COMFYUI_ROOT__/input/3d/CharacterStudio/V10/MPFB_Female_TPose_Editable_Template.blend\",\"catalog\":\"__STUDIO_ROOT__/web/mpfb-controls-2.0.18.json\"},\"front_mask_policy\":\"qwen_aligned_rgb\",\"contour_fit_policy\":\"independent_front_left_right\",\"pose_fit_policy\":\"native_mpfb_joints\",\"pose_fit_order\":\"detected_pose_then_shape\",\"regional_refinement\":\"native_chest_hips\",\"regional_native_cap\":0.27,\"regional_guard_label\":\"independent no-regression chest and hips\",\"visible_fine_tune\":\"distal_hand_and_chest\",\"native_wrist_pitch\":true,\"hand_plane_and_bust_curve\":true,\"chest_bilateral_balance\":\"equal_weight_profiles\",\"automatic_fit_analysis\":\"marked_orthographic_v2\",\"analysis_workflow_revision\":54,\"limb_section_refinement\":\"native_front_sections\",\"localized_inner_opening\":\"visible_gap_guarded\",\"separate_face_shape\":true,\"adaptive_contour_refinement\":\"measured_torso_and_arms\"}"
+        "{\"mode\":\"native_mpfb_sliders\",\"camera\":{\"scale\":2908.399771002922,\"offset\":[3073.5,5487.4718099324255]},\"alignment_review\":true,\"native_mpfb\":{\"blender\":\"__BLENDER_EXE__\",\"character_root\":\"__STUDIO_ROOT__/output\",\"template\":\"__COMFYUI_ROOT__/input/3d/CharacterStudio/V10/MPFB_Female_TPose_Editable_Template.blend\",\"catalog\":\"__STUDIO_ROOT__/web/mpfb-controls-2.0.18.json\"},\"front_mask_policy\":\"qwen_aligned_rgb\",\"contour_fit_policy\":\"independent_front_left_right\",\"pose_fit_policy\":\"native_mpfb_joints\",\"pose_fit_order\":\"detected_pose_then_shape\",\"regional_refinement\":\"native_chest_hips\",\"regional_native_cap\":0.27,\"regional_guard_label\":\"independent no-regression chest and hips\",\"visible_fine_tune\":\"distal_hand_and_chest\",\"native_wrist_pitch\":true,\"hand_plane_and_bust_curve\":true,\"automatic_fit_analysis\":\"marked_orthographic_v2\",\"analysis_workflow_revision\":55,\"limb_section_refinement\":\"native_front_sections\",\"localized_inner_opening\":\"visible_gap_guarded\",\"separate_face_shape\":true,\"adaptive_contour_refinement\":\"measured_torso_and_arms\",\"directional_body_mirror\":\"screen_left\",\"native_head_profile_fit\":\"position_then_depth\",\"chest_profile_alignment\":\"rigid_core_v1\"}"
       ],
       "id": 3022,
       "order": 840,
@@ -1199,7 +1199,7 @@
         "projection_policy": "flat_green_control",
         "uniform_front_scale": 1.0,
         "uniform_front_anchor_y": 233.0,
-        "mpfb_shape_trial": "{\"mode\":\"native_mpfb_sliders\",\"camera\":{\"scale\":2908.399771002922,\"offset\":[3073.5,5487.4718099324255]},\"alignment_review\":true,\"native_mpfb\":{\"blender\":\"__BLENDER_EXE__\",\"character_root\":\"__STUDIO_ROOT__/output\",\"template\":\"__COMFYUI_ROOT__/input/3d/CharacterStudio/V10/MPFB_Female_TPose_Editable_Template.blend\",\"catalog\":\"__STUDIO_ROOT__/web/mpfb-controls-2.0.18.json\"},\"front_mask_policy\":\"qwen_aligned_rgb\",\"contour_fit_policy\":\"independent_front_left_right\",\"pose_fit_policy\":\"native_mpfb_joints\",\"pose_fit_order\":\"detected_pose_then_shape\",\"regional_refinement\":\"native_chest_hips\",\"regional_native_cap\":0.27,\"regional_guard_label\":\"independent no-regression chest and hips\",\"visible_fine_tune\":\"distal_hand_and_chest\",\"native_wrist_pitch\":true,\"hand_plane_and_bust_curve\":true,\"chest_bilateral_balance\":\"equal_weight_profiles\",\"automatic_fit_analysis\":\"marked_orthographic_v2\",\"analysis_workflow_revision\":54,\"limb_section_refinement\":\"native_front_sections\",\"localized_inner_opening\":\"visible_gap_guarded\",\"separate_face_shape\":true,\"adaptive_contour_refinement\":\"measured_torso_and_arms\"}"
+        "mpfb_shape_trial": "{\"mode\":\"native_mpfb_sliders\",\"camera\":{\"scale\":2908.399771002922,\"offset\":[3073.5,5487.4718099324255]},\"alignment_review\":true,\"native_mpfb\":{\"blender\":\"__BLENDER_EXE__\",\"character_root\":\"__STUDIO_ROOT__/output\",\"template\":\"__COMFYUI_ROOT__/input/3d/CharacterStudio/V10/MPFB_Female_TPose_Editable_Template.blend\",\"catalog\":\"__STUDIO_ROOT__/web/mpfb-controls-2.0.18.json\"},\"front_mask_policy\":\"qwen_aligned_rgb\",\"contour_fit_policy\":\"independent_front_left_right\",\"pose_fit_policy\":\"native_mpfb_joints\",\"pose_fit_order\":\"detected_pose_then_shape\",\"regional_refinement\":\"native_chest_hips\",\"regional_native_cap\":0.27,\"regional_guard_label\":\"independent no-regression chest and hips\",\"visible_fine_tune\":\"distal_hand_and_chest\",\"native_wrist_pitch\":true,\"hand_plane_and_bust_curve\":true,\"automatic_fit_analysis\":\"marked_orthographic_v2\",\"analysis_workflow_revision\":55,\"limb_section_refinement\":\"native_front_sections\",\"localized_inner_opening\":\"visible_gap_guarded\",\"separate_face_shape\":true,\"adaptive_contour_refinement\":\"measured_torso_and_arms\",\"directional_body_mirror\":\"screen_left\",\"native_head_profile_fit\":\"position_then_depth\",\"chest_profile_alignment\":\"rigid_core_v1\"}"
       }
     },
     {
@@ -4373,7 +4373,7 @@
         "ordered_uncut_mpfb",
         1.0,
         233.0,
-        "{\"mode\":\"ordered_six_view_voxel_fill\",\"allow_paired_sole_donor\":true,\"guard_front_transition\":true,\"camera\":{\"scale\":727.0999427507305,\"offset\":[768,1371.4929524831064]},\"eye_windows\":[{\"source\":[742.3,174.6],\"target\":[746.5,176.7],\"stretch\":[1.04,1.23],\"flatter_socket\":true},{\"source\":[800.3,174.4],\"target\":[796,176.5],\"stretch\":[0.94,1.22],\"flatter_socket\":true}],\"pitch_mm\":0.42,\"repair_joins\":true,\"harmonize_donor_tone\":false,\"correct_grazing_front_spill\":true,\"measured_join_patches\":[{\"direction\":[0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":-1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[897,972,158,184],\"sources\":[[997,1012,42,58],[860,877,38,41]],\"detail\":0.26,\"strength\":0.95,\"tone\":1.0,\"height\":[1.511,1.655]},{\"direction\":[0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":-1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[947,1195,165,48],\"sources\":[[986,1134,42,24],[942,1254,37,21]],\"detail\":0.12,\"strength\":0.96,\"tone\":0.91,\"height\":[1.504,1.566]},{\"direction\":[0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":-1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[770,1328,193,155],\"sources\":[[901,1350,36,45],[702,1305,32,40]],\"detail\":0.23,\"strength\":0.85,\"tone\":0.975,\"height\":[1.45,1.538]},{\"direction\":[0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":-1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[737,902,93,85],\"sources\":[[797,951,30,34],[707,861,25,28]],\"detail\":0.38,\"strength\":0.86,\"tone\":0.98,\"height\":[1.556,1.675]},{\"direction\":[-0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[639,972,158,184],\"sources\":[[539,1012,42,58],[676,877,38,41]],\"detail\":0.26,\"strength\":0.95,\"tone\":1.0,\"height\":[1.511,1.655]},{\"direction\":[-0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[589,1195,165,48],\"sources\":[[550,1134,42,24],[594,1254,37,21]],\"detail\":0.12,\"strength\":0.96,\"tone\":0.91,\"height\":[1.504,1.566]},{\"direction\":[-0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[766,1328,193,155],\"sources\":[[635,1350,36,45],[834,1305,32,40]],\"detail\":0.23,\"strength\":0.85,\"tone\":0.975,\"height\":[1.45,1.538]},{\"direction\":[-0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[799,902,93,85],\"sources\":[[739,951,30,34],[829,861,25,28]],\"detail\":0.38,\"strength\":0.86,\"tone\":0.98,\"height\":[1.556,1.675]},{\"direction\":[0,-1,0],\"target_y\":0.83,\"scale\":727.1,\"x_sign\":-1,\"x_min\":0.226,\"front_max\":0.4,\"target\":[948,347,112,54],\"sources\":[[1038,338,46,23],[948,312,41,13]],\"detail\":0.25,\"strength\":0.91,\"tone\":0.99,\"height\":[1.343,1.53]},{\"direction\":[0,-1,0],\"target_y\":0.83,\"scale\":727.1,\"x_sign\":1,\"x_min\":0.226,\"front_max\":0.4,\"target\":[588,347,112,54],\"sources\":[[498,338,46,23],[588,312,41,13]],\"detail\":0.25,\"strength\":0.91,\"tone\":0.99,\"height\":[1.343,1.53]}],\"feather_registered_overlap\":true,\"local_diffuse_cleanup\":true,\"alignment_review\":true,\"reference_inputs_are_albedo\":true}"
+        "{\"mode\":\"ordered_six_view_voxel_fill\",\"allow_paired_sole_donor\":true,\"guard_front_transition\":true,\"camera\":{\"scale\":727.0999427507305,\"offset\":[768,1371.4929524831064]},\"eye_windows\":[{\"source\":[742.3,174.6],\"target\":[746.5,176.7],\"stretch\":[1.04,1.23],\"flatter_socket\":true},{\"source\":[800.3,174.4],\"target\":[796,176.5],\"stretch\":[0.94,1.22],\"flatter_socket\":true}],\"pitch_mm\":0.42,\"repair_joins\":true,\"harmonize_donor_tone\":false,\"correct_grazing_front_spill\":true,\"measured_join_patches\":[{\"direction\":[0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":-1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[897,972,158,184],\"sources\":[[997,1012,42,58],[860,877,38,41]],\"detail\":0.26,\"strength\":0.95,\"tone\":1.0,\"height\":[1.511,1.655]},{\"direction\":[0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":-1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[947,1195,165,48],\"sources\":[[986,1134,42,24],[942,1254,37,21]],\"detail\":0.12,\"strength\":0.96,\"tone\":0.91,\"height\":[1.504,1.566]},{\"direction\":[0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":-1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[770,1328,193,155],\"sources\":[[901,1350,36,45],[702,1305,32,40]],\"detail\":0.23,\"strength\":0.85,\"tone\":0.975,\"height\":[1.45,1.538]},{\"direction\":[0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":-1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[737,902,93,85],\"sources\":[[797,951,30,34],[707,861,25,28]],\"detail\":0.38,\"strength\":0.86,\"tone\":0.98,\"height\":[1.556,1.675]},{\"direction\":[-0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[639,972,158,184],\"sources\":[[539,1012,42,58],[676,877,38,41]],\"detail\":0.26,\"strength\":0.95,\"tone\":1.0,\"height\":[1.511,1.655]},{\"direction\":[-0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[589,1195,165,48],\"sources\":[[550,1134,42,24],[594,1254,37,21]],\"detail\":0.12,\"strength\":0.96,\"tone\":0.91,\"height\":[1.504,1.566]},{\"direction\":[-0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[766,1328,193,155],\"sources\":[[635,1350,36,45],[834,1305,32,40]],\"detail\":0.23,\"strength\":0.85,\"tone\":0.975,\"height\":[1.45,1.538]},{\"direction\":[-0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[799,902,93,85],\"sources\":[[739,951,30,34],[829,861,25,28]],\"detail\":0.38,\"strength\":0.86,\"tone\":0.98,\"height\":[1.556,1.675]},{\"direction\":[0,-1,0],\"target_y\":0.83,\"scale\":727.1,\"x_sign\":-1,\"x_min\":0.226,\"front_max\":0.4,\"target\":[948,347,112,54],\"sources\":[[1038,338,46,23],[948,312,41,13]],\"detail\":0.25,\"strength\":0.91,\"tone\":0.99,\"height\":[1.343,1.53]},{\"direction\":[0,-1,0],\"target_y\":0.83,\"scale\":727.1,\"x_sign\":1,\"x_min\":0.226,\"front_max\":0.4,\"target\":[588,347,112,54],\"sources\":[[498,338,46,23],[588,312,41,13]],\"detail\":0.25,\"strength\":0.91,\"tone\":0.99,\"height\":[1.343,1.53]}],\"feather_registered_overlap\":true,\"local_diffuse_cleanup\":true,\"alignment_review\":true,\"reference_inputs_are_albedo\":true,\"shoulder_material_guard\":true,\"torso_registration_trial\":true,\"lateral_cloth_uv_trial\":false,\"lateral_cloth_rebuild\":true}"
       ],
       "id": 3079,
       "order": 840,
@@ -4386,7 +4386,7 @@
         "projection_policy": "ordered_uncut_mpfb",
         "uniform_front_scale": 1.0,
         "uniform_front_anchor_y": 233.0,
-        "mpfb_shape_trial": "{\"mode\":\"ordered_six_view_voxel_fill\",\"allow_paired_sole_donor\":true,\"guard_front_transition\":true,\"camera\":{\"scale\":727.0999427507305,\"offset\":[768,1371.4929524831064]},\"eye_windows\":[{\"source\":[742.3,174.6],\"target\":[746.5,176.7],\"stretch\":[1.04,1.23],\"flatter_socket\":true},{\"source\":[800.3,174.4],\"target\":[796,176.5],\"stretch\":[0.94,1.22],\"flatter_socket\":true}],\"pitch_mm\":0.42,\"repair_joins\":true,\"harmonize_donor_tone\":false,\"correct_grazing_front_spill\":true,\"measured_join_patches\":[{\"direction\":[0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":-1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[897,972,158,184],\"sources\":[[997,1012,42,58],[860,877,38,41]],\"detail\":0.26,\"strength\":0.95,\"tone\":1.0,\"height\":[1.511,1.655]},{\"direction\":[0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":-1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[947,1195,165,48],\"sources\":[[986,1134,42,24],[942,1254,37,21]],\"detail\":0.12,\"strength\":0.96,\"tone\":0.91,\"height\":[1.504,1.566]},{\"direction\":[0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":-1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[770,1328,193,155],\"sources\":[[901,1350,36,45],[702,1305,32,40]],\"detail\":0.23,\"strength\":0.85,\"tone\":0.975,\"height\":[1.45,1.538]},{\"direction\":[0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":-1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[737,902,93,85],\"sources\":[[797,951,30,34],[707,861,25,28]],\"detail\":0.38,\"strength\":0.86,\"tone\":0.98,\"height\":[1.556,1.675]},{\"direction\":[-0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[639,972,158,184],\"sources\":[[539,1012,42,58],[676,877,38,41]],\"detail\":0.26,\"strength\":0.95,\"tone\":1.0,\"height\":[1.511,1.655]},{\"direction\":[-0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[589,1195,165,48],\"sources\":[[550,1134,42,24],[594,1254,37,21]],\"detail\":0.12,\"strength\":0.96,\"tone\":0.91,\"height\":[1.504,1.566]},{\"direction\":[-0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[766,1328,193,155],\"sources\":[[635,1350,36,45],[834,1305,32,40]],\"detail\":0.23,\"strength\":0.85,\"tone\":0.975,\"height\":[1.45,1.538]},{\"direction\":[-0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[799,902,93,85],\"sources\":[[739,951,30,34],[829,861,25,28]],\"detail\":0.38,\"strength\":0.86,\"tone\":0.98,\"height\":[1.556,1.675]},{\"direction\":[0,-1,0],\"target_y\":0.83,\"scale\":727.1,\"x_sign\":-1,\"x_min\":0.226,\"front_max\":0.4,\"target\":[948,347,112,54],\"sources\":[[1038,338,46,23],[948,312,41,13]],\"detail\":0.25,\"strength\":0.91,\"tone\":0.99,\"height\":[1.343,1.53]},{\"direction\":[0,-1,0],\"target_y\":0.83,\"scale\":727.1,\"x_sign\":1,\"x_min\":0.226,\"front_max\":0.4,\"target\":[588,347,112,54],\"sources\":[[498,338,46,23],[588,312,41,13]],\"detail\":0.25,\"strength\":0.91,\"tone\":0.99,\"height\":[1.343,1.53]}],\"feather_registered_overlap\":true,\"local_diffuse_cleanup\":true,\"alignment_review\":true,\"reference_inputs_are_albedo\":true}"
+        "mpfb_shape_trial": "{\"mode\":\"ordered_six_view_voxel_fill\",\"allow_paired_sole_donor\":true,\"guard_front_transition\":true,\"camera\":{\"scale\":727.0999427507305,\"offset\":[768,1371.4929524831064]},\"eye_windows\":[{\"source\":[742.3,174.6],\"target\":[746.5,176.7],\"stretch\":[1.04,1.23],\"flatter_socket\":true},{\"source\":[800.3,174.4],\"target\":[796,176.5],\"stretch\":[0.94,1.22],\"flatter_socket\":true}],\"pitch_mm\":0.42,\"repair_joins\":true,\"harmonize_donor_tone\":false,\"correct_grazing_front_spill\":true,\"measured_join_patches\":[{\"direction\":[0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":-1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[897,972,158,184],\"sources\":[[997,1012,42,58],[860,877,38,41]],\"detail\":0.26,\"strength\":0.95,\"tone\":1.0,\"height\":[1.511,1.655]},{\"direction\":[0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":-1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[947,1195,165,48],\"sources\":[[986,1134,42,24],[942,1254,37,21]],\"detail\":0.12,\"strength\":0.96,\"tone\":0.91,\"height\":[1.504,1.566]},{\"direction\":[0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":-1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[770,1328,193,155],\"sources\":[[901,1350,36,45],[702,1305,32,40]],\"detail\":0.23,\"strength\":0.85,\"tone\":0.975,\"height\":[1.45,1.538]},{\"direction\":[0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":-1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[737,902,93,85],\"sources\":[[797,951,30,34],[707,861,25,28]],\"detail\":0.38,\"strength\":0.86,\"tone\":0.98,\"height\":[1.556,1.675]},{\"direction\":[-0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[639,972,158,184],\"sources\":[[539,1012,42,58],[676,877,38,41]],\"detail\":0.26,\"strength\":0.95,\"tone\":1.0,\"height\":[1.511,1.655]},{\"direction\":[-0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[589,1195,165,48],\"sources\":[[550,1134,42,24],[594,1254,37,21]],\"detail\":0.12,\"strength\":0.96,\"tone\":0.91,\"height\":[1.504,1.566]},{\"direction\":[-0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[766,1328,193,155],\"sources\":[[635,1350,36,45],[834,1305,32,40]],\"detail\":0.23,\"strength\":0.85,\"tone\":0.975,\"height\":[1.45,1.538]},{\"direction\":[-0.707,0.707,0.0],\"target_y\":1.65,\"scale\":3713.0,\"x_sign\":1,\"x_min\":0.041,\"front_max\":0.66,\"target\":[799,902,93,85],\"sources\":[[739,951,30,34],[829,861,25,28]],\"detail\":0.38,\"strength\":0.86,\"tone\":0.98,\"height\":[1.556,1.675]},{\"direction\":[0,-1,0],\"target_y\":0.83,\"scale\":727.1,\"x_sign\":-1,\"x_min\":0.226,\"front_max\":0.4,\"target\":[948,347,112,54],\"sources\":[[1038,338,46,23],[948,312,41,13]],\"detail\":0.25,\"strength\":0.91,\"tone\":0.99,\"height\":[1.343,1.53]},{\"direction\":[0,-1,0],\"target_y\":0.83,\"scale\":727.1,\"x_sign\":1,\"x_min\":0.226,\"front_max\":0.4,\"target\":[588,347,112,54],\"sources\":[[498,338,46,23],[588,312,41,13]],\"detail\":0.25,\"strength\":0.91,\"tone\":0.99,\"height\":[1.343,1.53]}],\"feather_registered_overlap\":true,\"local_diffuse_cleanup\":true,\"alignment_review\":true,\"reference_inputs_are_albedo\":true,\"shoulder_material_guard\":true,\"torso_registration_trial\":true,\"lateral_cloth_uv_trial\":false,\"lateral_cloth_rebuild\":true}"
       }
     },
     {
@@ -5364,7 +5364,9 @@
           "name": "mask",
           "type": "MASK",
           "links": [
-            12241
+            12241,
+            12354,
+            12356
           ]
         }
       ],
@@ -5886,7 +5888,9 @@
           "name": "mask",
           "type": "MASK",
           "links": [
-            12252
+            12252,
+            12350,
+            12352
           ]
         }
       ],
@@ -8558,6 +8562,304 @@
       "properties": {
         "Node name for S&R": "CharacterStudio_Stage9UnpackDonors"
       }
+    },
+    {
+      "type": "MaskToImage",
+      "size": [
+        220,
+        100
+      ],
+      "mode": 0,
+      "order": 0,
+      "flags": {},
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 12350
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            12351
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MaskToImage"
+      },
+      "widgets_values": [],
+      "id": 7700,
+      "title": "Front: use the actual foreground mask",
+      "pos": [
+        120,
+        310475
+      ]
+    },
+    {
+      "id": 7701,
+      "type": "ImageCropToMask",
+      "pos": [
+        430,
+        310475
+      ],
+      "size": [
+        290,
+        238
+      ],
+      "flags": {},
+      "order": 44,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 12351
+        },
+        {
+          "name": "masks",
+          "type": "MASK",
+          "link": 12352
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            12353
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "ImageCropToMask",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.7",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        1024,
+        1024,
+        1.02,
+        0,
+        "#000000"
+      ],
+      "widgets_values_named": {
+        "width": 1024,
+        "height": 1024,
+        "pad_factor": 1.02,
+        "grow_mask": 0,
+        "background": "#000000"
+      },
+      "title": "Front: align mask with the saved reference"
+    },
+    {
+      "id": 7702,
+      "type": "SaveImageAdvanced",
+      "pos": [
+        760,
+        310475
+      ],
+      "size": [
+        319.0044921875,
+        354
+      ],
+      "flags": {},
+      "order": 48,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 12353
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "title": "OUTPUT : Qwen Front depth silhouette mask",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.37.0",
+        "Node name for S&R": "SaveImageAdvanced",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.7",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "3d/CharacterStudio/V12/Character/61/BaseBald_Qwen_Base_TPose_Front_Depth_Mask",
+        "png",
+        "8-bit",
+        "sRGB"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/CharacterStudio/V12/Character/61/BaseBald_Qwen_Base_TPose_Front_Depth_Mask",
+        "format": "png",
+        "format.bit_depth": "8-bit",
+        "format.input_color_space": "sRGB"
+      }
+    },
+    {
+      "type": "MaskToImage",
+      "size": [
+        220,
+        100
+      ],
+      "mode": 0,
+      "order": 0,
+      "flags": {},
+      "inputs": [
+        {
+          "name": "mask",
+          "type": "MASK",
+          "link": 12354
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            12355
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "MaskToImage"
+      },
+      "widgets_values": [],
+      "id": 7703,
+      "title": "Back: use the actual foreground mask",
+      "pos": [
+        120,
+        310835
+      ]
+    },
+    {
+      "id": 7704,
+      "type": "ImageCropToMask",
+      "pos": [
+        430,
+        310835
+      ],
+      "size": [
+        290,
+        238
+      ],
+      "flags": {},
+      "order": 44,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 12355
+        },
+        {
+          "name": "masks",
+          "type": "MASK",
+          "link": 12356
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": [
+            12357
+          ]
+        }
+      ],
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.33.0",
+        "Node name for S&R": "ImageCropToMask",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.7",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        1024,
+        1024,
+        1.02,
+        0,
+        "#000000"
+      ],
+      "widgets_values_named": {
+        "width": 1024,
+        "height": 1024,
+        "pad_factor": 1.02,
+        "grow_mask": 0,
+        "background": "#000000"
+      },
+      "title": "Back: align mask with the saved reference"
+    },
+    {
+      "id": 7705,
+      "type": "SaveImageAdvanced",
+      "pos": [
+        760,
+        310835
+      ],
+      "size": [
+        319.0044921875,
+        354
+      ],
+      "flags": {},
+      "order": 48,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 12357
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": []
+        }
+      ],
+      "title": "OUTPUT : Qwen Back depth silhouette mask",
+      "properties": {
+        "cnr_id": "comfy-core",
+        "ver": "0.37.0",
+        "Node name for S&R": "SaveImageAdvanced",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.7",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "3d/CharacterStudio/V12/Character/61/BaseBald_Qwen_Base_TPose_Back_Depth_Mask",
+        "png",
+        "8-bit",
+        "sRGB"
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "3d/CharacterStudio/V12/Character/61/BaseBald_Qwen_Base_TPose_Back_Depth_Mask",
+        "format": "png",
+        "format.bit_depth": "8-bit",
+        "format.input_color_space": "sRGB"
+      }
     }
   ],
   "links": [
@@ -10223,6 +10525,70 @@
       0,
       7619,
       2,
+      "IMAGE"
+    ],
+    [
+      12350,
+      7124,
+      0,
+      7700,
+      0,
+      "MASK"
+    ],
+    [
+      12351,
+      7700,
+      0,
+      7701,
+      0,
+      "IMAGE"
+    ],
+    [
+      12352,
+      7124,
+      0,
+      7701,
+      1,
+      "MASK"
+    ],
+    [
+      12353,
+      7701,
+      0,
+      7702,
+      0,
+      "IMAGE"
+    ],
+    [
+      12354,
+      7115,
+      0,
+      7703,
+      0,
+      "MASK"
+    ],
+    [
+      12355,
+      7703,
+      0,
+      7704,
+      0,
+      "IMAGE"
+    ],
+    [
+      12356,
+      7115,
+      0,
+      7704,
+      1,
+      "MASK"
+    ],
+    [
+      12357,
+      7704,
+      0,
+      7705,
+      0,
       "IMAGE"
     ]
   ],

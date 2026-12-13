@@ -406,9 +406,17 @@ def native_target(obj, file, level=None):
     path=target_root/file
     name=TargetService.filename_to_shapekey_name(str(path))
     if level is None:return float(TargetService.get_target_value(obj,name))
-    if name in obj.data.shape_keys.key_blocks:
+    blocks=obj.data.shape_keys.key_blocks
+    key=blocks.get(name)
+    if key is None and level:
+        key=TargetService.load_target(obj,str(path),weight=min(1.,level),name=name)
+    if key is not None:
+        # Blender clamps assignments to the shape key limits, even when Python sends a higher value.
+        if level > key.slider_max:
+            key.slider_max=float(level)
         TargetService.set_target_value(obj,name,level)
-    elif level:TargetService.load_target(obj,str(path),weight=level,name=name)
+        if abs(float(key.value)-level)>1e-6:
+            raise ValueError('Blender clamped an MPFB shape target '+name)
 
 def read_native(obj):
     return {r['id']:{'value':round(float(pose_values.get(r['id'],0.) if 'bone' in r else
@@ -465,6 +473,49 @@ def native_world_vertices(obj):
     v=np.empty(len(obj.data.vertices)*3,dtype=np.float32); obj.data.vertices.foreach_get('co',v)
     m=np.array(obj.matrix_world)
     return v.reshape(-1,3)@m[:3,:3].T+m[:3,3]
+
+def extend_manual_macros(obj, settings):
+    # Extend the authored response, not the bounded phenotype property.
+    rows={r['id']:r for r in catalog if 'macro' in r}
+    if not settings:return {}
+    def coefficients():
+        return {k:float(obj.data.shape_keys.key_blocks[k].value)
+                for k in TargetService.get_current_macro_targets(obj, decode_names=False)}
+    base_values={k:float(HumanObjectProperties.get_value(r['macro'],entity_reference=obj))
+                 for k,r in rows.items()}
+    base_geometry=native_world_vertices(obj)
+    base=coefficients()
+    delta={}
+    reports={}
+    for k,value in settings.items():
+        if abs(base_values[k]-1.)>1e-6:
+            raise ValueError('MPFB macro could not reach its native upper endpoint: '+k)
+        anchor=float(rows[k].get('default',.5))
+        if not 0. <= anchor < 1.:
+            raise ValueError('Invalid MPFB macro extension anchor: '+k)
+        try:
+            set_native(obj,{k:anchor})
+            probe=coefficients()
+            if float(np.max(np.abs(native_world_vertices(obj)-base_geometry))) < 1e-6:
+                raise ValueError('MPFB macro has no visible native response for this body: '+k)
+        finally:
+            set_native(obj,base_values)
+        slope=(value-1.)/(1.-anchor)
+        for name in base.keys()|probe.keys():
+            d=(base.get(name,0.)-probe.get(name,0.))*slope
+            if abs(d)>1e-8:delta[name]=delta.get(name,0.)+d
+        reports[k]={'value':float(value),'native_value':1.,
+                    'extension':'native_shape_key_response','anchor':anchor}
+    for name,d in delta.items():
+        key=obj.data.shape_keys.key_blocks[name]
+        weight=base.get(name,0.)+d
+        if weight < key.slider_min:key.slider_min=float(weight)
+        if weight > key.slider_max:key.slider_max=float(weight)
+        TargetService.set_target_value(obj,name,weight)
+        if abs(float(key.value)-weight)>1e-6:
+            raise ValueError('Blender clamped an extended MPFB macro shape key: '+name)
+    bpy.context.view_layer.update()
+    return reports
 
 def features_for(obj, features):
     v=native_world_vertices(obj)[stock_map]
@@ -581,7 +632,7 @@ def refine_visible_regions(obj,ref,initial,chosen):
              'breast/breast-volume-vert-down-up','buttocks/buttocks-volume-decr-incr',
              'hip/hip-scale-depth-decr-incr','hip/hip-scale-horiz-decr-incr',
              'hip/hip-scale-vert-decr-incr','hip/hip-trans-backward-forward','hip/hip-trans-down-up'}
-    for row in [x for x in catalog if x['id'] in allowed]:
+    for row in [x for x in catalog if x['id'] in allowed and x['id'] not in ref.get('chest_form_held',())]:
         k=row['id']; prior=base_values[k];delta=.08 if prior+.08<=row['max'] else -.08
         try:
             set_native(obj,{k:prior+delta});q=features_for(obj,features)
@@ -705,6 +756,7 @@ def refine_distal_and_chest(obj,ref,initial,chosen):
         chosen_groups=[k for k in groups if k.startswith('chest_')] if mode=='chest' else list(hand)
         if not chosen_groups:continue
         selected=[x for x in catalog if (distal_rows(x['id']) if mode=='hands' else chest_rows(x['id'])
+                  and x['id'] not in ref.get('chest_form_held',())
                   if mode=='chest' else x.get('distal')=='wrist_pitch' if mode=='wrist'
                   else x.get('distal') in ('wrist_roll','finger_pitch','wrist_pitch'))]
         tested[mode]=[x['id'] for x in selected]
@@ -939,6 +991,163 @@ def refine_limb_sections(obj,ref,initial,chosen):
         'method':'Matched front orthographic section edges; side profiles, lower hips, distal pose and triangle integrity guarded.'}
 
 
+def fit_head_profile(obj, reference, initial, body_weights):
+    # Dedicated native pass: translate the head first, then adjust skull depth
+    # only when it improves both profiles without undoing the centre alignment.
+    position='head/head-trans-backward-forward'
+    depth='head/head-scale-depth-decr-incr'
+    if not reference or any(k not in initial for k in (position,depth)):
+        return {},{'status':'Skipped: insufficient reliable side-head measurements'}
+    limits={r['id']:(r['min'],r['max']) for r in catalog if r['id'] in (position,depth)}
+    original={k:body_weights.get(k,initial[k]) for k in (position,depth)}
+    desired=np.asarray([r[3] for r in reference],dtype=float).reshape(-1,2)
+    plane=np.asarray([r[0] for r in reference[::2]])
+    def measure():
+        p=features_for(obj,reference)
+        if p is None:return None
+        diff=p.reshape(-1,2)-desired
+        center=(diff[:,1]-diff[:,0])*.5
+        half_depth=(diff[:,1]+diff[:,0])*.5
+        return {'center':float(np.sqrt(np.mean(center**2))),
+                'depth':float(np.sqrt(np.mean(half_depth**2))),
+                'contour':float(np.sqrt(np.mean(diff**2))),
+                'views':{view:float(np.sqrt(np.mean(diff[plane==view]**2)))
+                         for view in ('left','right') if (plane==view).any()}}
+    set_native(obj,body_weights)
+    baseline=measure()
+    if baseline is None:
+        return {},{'status':'Skipped: no complete native head profile'}
+    selected=dict(original)
+    trials=0
+    checks={}
+    def test(candidate):
+        nonlocal trials
+        key=tuple(candidate.values())
+        if key in checks:return checks[key]
+        trials+=1
+        set_native(obj,candidate)
+        measured=measure() if topology_is_valid(obj) else None
+        checks[key]=measured
+        return measured
+    def refine(axis, metric, anchor, guard):
+        best=anchor
+        bound=limits[axis]
+        for steps in (np.arange(-1.,1.01,.25),np.arange(-.20,.21,.05)):
+            base=selected[axis] if len(steps)!=9 or steps[0]>-.9 else original[axis]
+            for delta in steps:
+                value=round(float(np.clip(base+delta,*bound)),2)
+                if value==selected[axis]:continue
+                trial={**selected,axis:value}
+                measured=test(trial)
+                if measured is None or not guard(measured):continue
+                if measured[metric]+.0001<best[metric]:
+                    selected[axis]=value
+                    best=measured
+        return best
+    def views_ok(m,prior,tol):
+        return all(v<=prior['views'][k]+tol for k,v in m['views'].items())
+    # A width mismatch can keep edge RMS high; do not let it override the
+    # median-axis translation choice unless a profile actually gets worse.
+    try:
+        placed=refine(position,'center',baseline,
+                      lambda m:views_ok(m,baseline,.00045) and m['depth']<=baseline['depth']+.0005)
+        sized=refine(depth,'depth',placed,
+                     lambda m:views_ok(m,placed,.0003) and m['center']<=placed['center']+.00065)
+        if sized['contour']+.00015>=baseline['contour']:
+            selected=dict(original); sized=baseline
+    finally:
+        set_native(obj,original)
+    applied={k:v for k,v in selected.items() if abs(v-original[k])>.009}
+    return applied,{'status':'Applied measured native head position/depth' if applied else 'No safe head-profile improvement',
+                    'before':baseline,'after_position':placed,'after':sized,
+                    'applied':applied,'trials':trials,'samples_by_view':{k:int(np.sum(plane==k)) for k in ('left','right')},
+                    'units':'fraction of whole reference height','front_identity_controls_held':True}
+
+
+
+def fit_native_chest_shape(obj, records, baseline):
+    # Jointly fit chest volume/firmness before surface alignment.
+    keys=('phenotype/cupsize','phenotype/firmness')
+    seed={k:baseline[k] for k in keys}
+    if len(records)<48:return {},{'status':'insufficient side profile'}
+    e0,e1=contour_edges.T
+    anatomical=np.all(np.abs(stock_vertices[contour_edges,0])<.117*np.ptp(stock_vertices[:,1]),axis=1)
+    i,j=e0[anatomical],e1[anatomical]
+    f=np.linspace(.645,.817,87)
+    group={}
+    for name,y,edge,value in records:
+        group.setdefault(name,{}).setdefault(y,{})[edge]=value
+    vals=[]
+    for name in ('left','right'):
+        front='left' if name=='left' else 'right'
+        back='right' if name=='left' else 'left'
+        usable=[(y,a[front],a[back]) for y,a in sorted(group.get(name,{}).items()) if front in a and back in a]
+        if len(usable)<15:return {},{'status':'insufficient paired rows'}
+        vals.append(np.array(usable))
+    rows=vals[0][:,0]
+    if vals[1].shape!=vals[0].shape or not np.allclose(rows,vals[1][:,0]):
+        return {},{'status':'inconsistent side rows'}
+    goals=np.array([a[:,1]+a[:,2] for a in vals])
+    if np.max(abs(goals[0]-goals[1]))>.009:return {},{'status':'side references disagree'}
+    lo=(rows>=.668)&(rows<=.711); core=(rows>.711)&(rows<=.755)
+    main=lo|core; anchors=(rows<.668)|(rows>.781)
+    hold=(np.arange(len(rows))//3)%4==1
+    span=np.array([np.mean(goals[:,anchors],axis=1)]).T
+    # Compare chest prominence over the neighbouring rib profile, not arbitrary image offset.
+    def observe():
+        p=native_world_vertices(obj)[stock_map]
+        H=float(np.ptp(p[:,2])); y=(p[:,2]-p[:,2].min())/H
+        yy=y[j]-y[i]; z=p[:,1]
+        low=np.minimum(y[i],y[j]); high=np.maximum(y[i],y[j])
+        widths=[]
+        for l in f:
+            use=(low<=l)&(l<high)
+            hit=z[i[use]]+((l-y[i[use]])/yy[use])*(z[j[use]]-z[i[use]])
+            if len(hit)<2:return None
+            widths.append(np.ptp(hit)/H)
+        return np.array(widths)
+    def evaluate(curve):
+        best=None
+        for shift in np.linspace(-.018,.018,13):
+            fitted=np.interp(rows-shift,f,curve)
+            error=(fitted-np.mean(fitted[anchors]))[None,:]-(goals-span)
+            train=main&~hold; test=main&hold
+            rms=lambda ii:np.sqrt(np.mean(error[:,ii]**2,axis=1))
+            # Use the upper and lower edges of the visible cup without treating
+            # overall height or translation as a size adjustment.
+            v=float(np.mean(rms(train)))+.07*abs(shift)
+            if best is None or v<best[0]:best=(v,rms(test),float(np.mean(rms(lo))),shift)
+        return best
+    begin=observe()
+    if begin is None:return {},{'status':'no measurable torso contour'}
+    before=evaluate(begin);best=(before,seed)
+    count=0
+    def visit(cup,firm):
+        nonlocal best,count
+        pair=dict(zip(keys,(round(float(cup),3),round(float(firm),3))))
+        if pair==seed:return
+        set_native(obj,pair)
+        try:
+            curve=observe();count+=1
+            if curve is None:return
+            rank=evaluate(curve)
+            cost=rank[0]+.0007*sum(abs(pair[k]-seed[k]) for k in keys)
+            if (cost>best[0][0]-.00012 or np.any(rank[1]>before[1]-.00015) or
+                    rank[2]>before[2]+.00055 or not topology_is_valid(obj)):return
+            best=((cost,*rank[1:]),pair)
+        finally:set_native(obj,seed)
+    for cup in np.unique(np.clip(seed[keys[0]]+np.array([-.24,-.12,0.,.12,.24]),.04,.96)):
+        for firm in np.unique(np.clip(seed[keys[1]]+np.array([-.32,-.16,0.,.16,.32]),.04,.96)):
+            visit(cup,firm)
+    c,b=map(best[1].get,keys)
+    for cup in np.clip(c+np.array([-.045,0.,.045]),.04,.96):
+        for firm in np.clip(b+np.array([-.065,0.,.065]),.04,.96):visit(cup,firm)
+    change={k:v for k,v in best[1].items() if abs(v-seed[k])>1e-6}
+    return change,{'status':'applied' if change else 'retained','tested':count,'values':best[1],
+                   'before_holdout':before[1].tolist(),'after_holdout':best[0][1].tolist(),
+                   'profile_vertical_registration':float(best[0][3])}
+
+
 def solve_native(obj, ref):
     features=ref['features']; target=np.array([f[3] for f in features])
     initial={k:v['value'] for k,v in read_native(obj).items()}
@@ -968,6 +1177,7 @@ def solve_native(obj, ref):
     if ref.get('separate_face_shape'):
         held.update(r['id'] for r in catalog if r['id'].split('/',1)[0] in
             ('head','forehead','nose','chin','cheek','ears','eyebrows','eyes','mouth','expression'))
+    held.update(ref.get('chest_form_held',()))
     symmetry_held={'asym/asymm-breast-1-l-r','asym/asymm-trunk-1-l-r'} if ref.get('chest_bilateral_balance') else set()
     result['manual_only']=sorted(held)
     if symmetry_held:result['excluded_asymmetry_controls']=sorted(symmetry_held)
@@ -1100,6 +1310,31 @@ def solve_native(obj, ref):
         chosen={**pose_values_selected,**chosen}
         set_native(obj,original)
         result['limits']='Height-normalized measurement frame, detected front/side pose first, then pose locked during body sizing. Each view and triangle integrity checked.'
+    if ref.get('native_chest_shape_curve'):
+        base_weights={**initial,**chosen}
+        set_native(obj,base_weights)
+        # Re-evaluate after joint and general torso alignment; do not fit against stock proportions.
+        change,chest_size_report=fit_native_chest_shape(obj,ref['native_chest_shape_curve'],base_weights)
+        result['native_chest_shape_fit']=chest_size_report
+        if change:
+            set_native(obj,change)
+            fresh=features_for(obj,features)
+            if fresh is not None:
+                chosen.update(change);chosen_values=fresh
+                best=float(np.mean(list(score(fresh).values())))
+        set_native(obj,original)
+    if ref.get('head_profile'):
+        body_weights={**initial,**chosen}
+        head_changes,head_review=fit_head_profile(obj,ref['head_profile'],initial,body_weights)
+        result['head_profile_fit']=head_review
+        if head_changes:
+            chosen.update(head_changes)
+            set_native(obj,{**body_weights,**head_changes})
+            measured=features_for(obj,features)
+            if measured is not None:
+                chosen_values=measured
+                best=float(np.mean(list(score(measured).values())))
+        set_native(obj,original)
     result['views_after']=score(chosen_values)
     result['max_absolute_edge_error_fraction']={v:float(np.max(np.abs(target[idx]-chosen_values[idx]))) for v,idx in planes.items()}
     result['exact_at_sampled_edges']=all(d<=.0005 for d in result['max_absolute_edge_error_fraction'].values())
@@ -1145,13 +1380,21 @@ def evaluate(path, capture_eyes=False):
     reset_pose(objects[0])
     starting = read_native(objects[0]) if catalog else read_weights(objects[0])
     solve_report=None
+    extended_macros={}
     if capture_eyes and weights:
-        if catalog:set_native(objects[0],weights)
+        if catalog:
+            extended_macros={r['id']:weights[r['id']] for r in catalog
+                             if 'macro' in r and weights.get(r['id'],0.)>1.}
+            if extended_macros and measurements:
+                raise ValueError('Extended MPFB macro values require a manual refit.')
+            set_native(objects[0],{k:1. if k in extended_macros else v for k,v in weights.items()})
         else:apply_weights(objects[0])
     if capture_eyes and catalog and measurements:
         solve_report=solve_native(objects[0],measurements)
         if solve_report['proposed']:set_native(objects[0],solve_report['proposed'])
     applied = read_native(objects[0]) if catalog else read_weights(objects[0])
+    if extended_macros:
+        applied.update(extend_manual_macros(objects[0],extended_macros))
     state = bpy.context.evaluated_depsgraph_get()
     obj = objects[0].evaluated_get(state)
     data = obj.data
@@ -1298,6 +1541,322 @@ np.savez(output, base=base, posed=posed, normal=normal,
     return glb_io._write(document, bytes(buffer), []), {
         'vertices_moved':int(moved.sum()),'triangles':len(triangles),
         'uv_and_indices_preserved':True,'automatic_body_fit':automatic_fit,'body_profile':profile}
+
+
+
+def mpfb_directional_body_mirror(stock, fitted, source_side):
+    """Copy canonical MPFB body correspondences; never average fitted vertices."""
+    from pathlib import Path
+    from scipy.spatial import cKDTree
+
+    if source_side not in ('screen_left', 'screen_right'):
+        raise ValueError('Unknown MPFB symmetry donor side')
+    def read(raw):
+        doc, data = glb_io.read_glb(raw)
+        meshes = glb_io.primitives(doc, data)
+        if len(meshes) != 1:
+            raise ValueError('Directional MPFB fit requires the original single body primitive')
+        g = meshes[0]
+        p = doc['meshes'][g['mesh']]['primitives'][g['primitive']]
+        return doc, data, g, p
+    sd, sb, sg, sp = read(stock)
+    doc, data, g, p = read(fitted)
+    tags = p['attributes']
+    basis = glb_io.accessor(sd, sb, sp['attributes']['POSITION'])
+    pos = glb_io.accessor(doc, data, tags['POSITION'])
+    norm = glb_io.accessor(doc, data, tags['NORMAL'])
+    if basis.shape != pos.shape or not np.array_equal(sg['indices'],g['indices']):
+        raise ValueError('Fitted mesh no longer uses the MPFB stock vertex order and topology')
+    with np.load(Path(__file__).with_name('hm08_native_mirror.npz'),allow_pickle=False) as asset:
+        coords, mir = asset['coords'], asset['mapping']
+    distance, ids = cKDTree(coords).query(basis)
+    if distance.max() > 1e-6 or not np.array_equal(mir[mir],np.arange(len(mir))):
+        raise ValueError('Cannot certify the canonical MPFB mirror map for this template')
+    # The stock HM08 neck boundary is between rows at 1.36386 and 1.36590.
+    body = (basis[:,1]<1.365) & (coords[mir[ids],1]<1.365)
+    mid = np.flatnonzero(body & (mir[ids]==ids))
+    sign = -1 if source_side=='screen_left' else 1
+    source = np.flatnonzero(body & (sign*(coords[ids,0]-coords[mir[ids],0])>0))
+    target = np.flatnonzero(body & (sign*(coords[ids,0]-coords[mir[ids],0])<0))
+    groups = {}
+    for j in source:
+        groups.setdefault(ids[j],[]).append(j)
+    stock_normal = glb_io.accessor(sd,sb,sp['attributes']['NORMAL'])
+    axis = np.array([-1,1,1],dtype=np.float32)
+    # UV seams can duplicate a vertex. Choose its reflected stock normal's twin,
+    # not a nearest fitted point; coordinates for the same native ID stay welded.
+    donor=[]
+    for j in target:
+        candidates=groups.get(mir[ids[j]])
+        if not candidates:
+            raise ValueError('Missing donor for native MPFB mirror pair')
+        donor.append(candidates[np.argmax(stock_normal[candidates] @ (stock_normal[j]*axis))])
+    if not len(mid) or not len(target):
+        raise ValueError('Missing MPFB body or centre seam')
+    donor=np.array(donor)
+    tris=g['indices'].reshape(-1,3)
+    touched=np.zeros(len(pos),bool);touched[np.r_[target,mid]]=True
+    faces=tris[touched[tris].any(axis=1)]
+    def cross(coords):
+        q=coords[faces].astype(np.float64)
+        return np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0])
+    old=cross(pos)
+    length=np.linalg.norm(old,axis=1)
+    valid=length>1e-12
+    center=float(np.median(pos[mid,0]))
+    nts=norm.copy();nts[target]=norm[donor]*axis
+    for offset in (0.,.0001,-.0001,.00025,-.00025,.0005,-.0005,.001,-.001):
+        plane=center+offset
+        dst=pos.copy()
+        dst[target]=pos[donor]*axis
+        dst[target,0]+=2*plane
+        dst[mid,0]=plane
+        new=cross(dst)
+        flips=(valid & ((old*new).sum(axis=1)<=0)).sum()
+        collapses=(valid & (np.linalg.norm(new,axis=1)<.10*length)).sum()
+        crossed=((pos[donor,0]-plane)*sign<=-1e-5).sum()
+        if not (flips or collapses or crossed):
+            break
+    else:
+        raise ValueError(f'MPFB symmetry guard refused fit: {flips} flips, {collapses} collapses, {crossed} crossing donors')
+    buf=bytearray(data)
+    for key,values in [('POSITION',dst),('NORMAL',nts)]:
+        a=doc['accessors'][tags[key]]
+        v=doc['bufferViews'][a['bufferView']]
+        np.ndarray(values.shape,dtype='<f4',buffer=buf,
+                   offset=v.get('byteOffset',0)+a.get('byteOffset',0),strides=(v.get('byteStride',12),4))[:]=values
+        if key=='POSITION':
+            a.update(min=values.min(0).tolist(),max=values.max(0).tolist())
+    metrics={'status':'applied','source':source_side,'mirrored_vertices':len(donor),'seam_vertices':len(mid),
+             'head_or_source_vertices_moved':int(np.any(dst[~touched]!=pos[~touched],axis=1).sum()),
+             'triangles':len(tris),'flipped':0,'collapsed':0,'crossed':0,'local_plane':plane,
+             'uv_and_indices_preserved':True}
+    return glb_io._write(doc,bytes(buf),[]),metrics
+
+
+def mpfb_chest_yaw_regions(stock_positions):
+    """Paired chest-tip landmarks in the canonical MPFB topology."""
+    from pathlib import Path
+    from scipy.spatial import cKDTree
+    with np.load(Path(__file__).with_name('hm08_native_mirror.npz'),allow_pickle=False) as data:
+        canonical, mirror=data['coords'],data['mapping']
+    dist, native=cKDTree(canonical).query(stock_positions)
+    if dist.max()>1e-6 or int(mirror[1782])!=8454:
+        raise ValueError('Chest direction requires the original HM08 MPFB vertex map.')
+    result=[]
+    for identifier,side in ((1782,-1),(8454,1)):
+        apex=np.flatnonzero(native==identifier)
+        if not len(apex):raise ValueError('Missing MPFB chest landmark.')
+        pivot=int(apex[0])
+        delta=stock_positions-stock_positions[pivot]
+        radius=np.linalg.norm(delta / np.array([.063,.069,.062]),axis=1)
+        weight=np.clip((1.-radius)/.61,0.,1.)
+        weight=weight*weight*(3.-2.*weight)
+        idx=np.flatnonzero((weight>0)&(side*stock_positions[:,0]>.015))
+        result.append((pivot,side,idx,weight[idx]))
+    return result
+
+
+def mpfb_chest_yaw(stock, raw, degrees):
+    """Turn the local chest tip around Y; keep height, apex and unrelated shape settings."""
+    src,sbuf=glb_io.read_glb(stock);doc,blob=glb_io.read_glb(raw)
+    s=glb_io.primitives(src,sbuf)[0];m=glb_io.primitives(doc,blob)[0]
+    if not np.array_equal(s['indices'],m['indices']):
+        raise ValueError('Chest direction must preserve the original MPFB topology.')
+    attrs=lambda d,p:d['meshes'][p['mesh']]['primitives'][p['primitive']]['attributes']
+    a=attrs(doc,m)
+    S=glb_io.accessor(src,sbuf,attrs(src,s)['POSITION'])
+    V=glb_io.accessor(doc,blob,a['POSITION']);N=glb_io.accessor(doc,blob,a['NORMAL'])
+    P=V.copy(); normals=N.copy();t=m['indices'].reshape(-1,3)
+    regions=mpfb_chest_yaw_regions(S); touched=np.zeros(len(V),bool)
+    for apex,sign,idx,w in regions:
+        theta=np.deg2rad(float(degrees)*sign*w); c,d=np.cos(theta),np.sin(theta)
+        x,z=(V[idx]-V[apex])[:,[0,2]].T
+        P[idx,0]=V[apex,0]+c*x+d*z;P[idx,2]=V[apex,2]-d*x+c*z
+        touched[idx]=True
+    def cross(v):
+        q=v[t].astype(float)
+        return np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0])
+    old,new=cross(V),cross(P);o=np.linalg.norm(old,axis=1);q=np.linalg.norm(new,axis=1)
+    local=touched[t].any(axis=1)&(o>1e-12)
+    if np.any(local&(((old*new).sum(1)<=0)|(q<.35*o)|(q>2.8*o))):
+        raise ValueError('Chest direction would fold or over-stretch the mesh. Reduce the angle or another chest adjustment.')
+    _,ix=np.unique(np.round(S,7),axis=0,return_inverse=True);ix=ix.reshape(-1)
+    f=ix[t].ravel()
+    def smooth(face):
+        total=np.stack([np.bincount(f,weights=np.repeat(face[:,k],3),minlength=ix.max()+1) for k in range(3)], 1)
+        return core.normalise(total[ix])
+    mask=np.isin(ix,np.unique(ix[t[local].ravel()]))
+    normals[mask]=core.normalise(N[mask]+smooth(new)[mask]-smooth(old)[mask])
+    info=[]
+    for apex,sign,idx,w in regions:
+        inside=idx[w>=1.-1e-7];c,d=np.cos(np.deg2rad(degrees*sign)),np.sin(np.deg2rad(degrees*sign))
+        x,z=N[inside][:,[0,2]].T
+        normals[inside,0]=c*x+d*z;normals[inside,1]=N[inside,1];normals[inside,2]=-d*x+c*z
+        def angles(v):
+            return [float(np.degrees(np.arctan2(sign*v[0],v[2]))),
+                    float(np.degrees(np.arctan2(v[1],np.hypot(v[0],v[2]))))]
+        h0,y0=angles(N[apex]);h1,y1=angles(normals[apex])
+        info.append({'side':'image_left' if sign<0 else 'image_right','yaw_before':h0,'yaw_after':h1,
+                     'pitch_before':y0,'pitch_after':y1})
+    dest=bytearray(blob)
+    for name,v in [('POSITION',P),('NORMAL',normals)]:
+        ac=doc['accessors'][a[name]];bv=doc['bufferViews'][ac['bufferView']]
+        np.ndarray(v.shape,dtype='<f4',buffer=dest,offset=bv.get('byteOffset',0)+ac.get('byteOffset',0),
+                   strides=(bv.get('byteStride',12),4))[:]=v
+        if name=='POSITION':ac.update(min=v.min(0).tolist(),max=v.max(0).tolist())
+    return glb_io._write(doc,bytes(dest),[]), {'degrees':degrees,'landmarks':info,
+        'affected_vertices':int(touched.sum()),'triangles':len(t),'folded_triangles':0}
+
+
+def mpfb_chest_alignment_weights(stock):
+    """HM08 paired local morphs: rigid central translation, separate upper-slope relief."""
+    regions=mpfb_chest_yaw_regions(stock)
+    height=float(np.ptp(stock[:,1]))
+    lift=np.zeros(len(stock)); upper=lift.copy()
+    def ease(a):
+        a=np.clip(a,0.,1.)
+        return a*a*a*(10.+a*(-15.+6.*a))
+    for pivot,sign,_,_ in regions:
+        x,y,z=((stock-stock[pivot])/height).T
+        front=ease((z+.056)/.030)
+        side=ease((.055-abs(x))/.029)*(sign*stock[:,0]>0.)
+        collar=ease((.075-y)/.043)*ease((y+.069)/.040)
+        lift=np.maximum(lift,front*side*collar)
+        upper=np.maximum(upper,front*side*ease((y-.035)/.022)*ease((.104-y)/.038))
+    return lift,upper,[r[0] for r in regions]
+
+
+def mpfb_ribcage_weight(stock,pivots):
+    """Anterior upper cage only; no displacement at the cup core, neck or back."""
+    h=float(np.ptp(stock[:,1]))
+    y=(stock[:,1]-stock[pivots,1].mean())/h
+    front=(stock[:,2]-stock[pivots,2].mean())/h
+    x=abs(stock[:,0]-stock[pivots,0].mean())/h
+    def ease(v):
+        v=np.clip(v,0.,1.)
+        return v*v*v*(10.+v*(-15.+6.*v))
+    return (ease((y-.040)/.029)*ease((.121-y)/.034)*
+            ease((.099-x)/.036)*ease((front+.076)/.038))
+
+
+def mpfb_chest_alignment(stock,raw,lift_mm,upper_mm,side_masks=None,rib_mm=0.):
+    """Mesh-local, shape-preserving chest lift; upper depth is independently adjustable."""
+    src,sbuf=glb_io.read_glb(stock); doc,blob=glb_io.read_glb(raw)
+    s=glb_io.primitives(src,sbuf)[0]; m=glb_io.primitives(doc,blob)[0]
+    if not np.array_equal(s['indices'],m['indices']):
+        raise ValueError('Chest alignment requires the intact HM08 topology.')
+    attrs=lambda d,p:d['meshes'][p['mesh']]['primitives'][p['primitive']]['attributes']
+    a=attrs(doc,m)
+    S=glb_io.accessor(src,sbuf,attrs(src,s)['POSITION'])
+    V=glb_io.accessor(doc,blob,a['POSITION']); N=glb_io.accessor(doc,blob,a['NORMAL'])
+    lift,upper,pivots=mpfb_chest_alignment_weights(S)
+    ribs=mpfb_ribcage_weight(S,pivots)
+    t=m['indices'].reshape(-1,3); touched=(lift>0)|(upper>0)|(ribs>0)
+    def cross(v):
+        q=v[t].astype(float)
+        return np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0])
+    old=cross(V); area=np.linalg.norm(old,axis=1)
+    local=touched[t].any(axis=1)&(area>1e-12)
+    def candidate(u,d,r):
+        P=V.copy(); P[:,1]+=(lift*u+ribs*r)*.001; P[:,2]+=upper*d*.001
+        new=cross(P); ar=np.linalg.norm(new,axis=1)
+        ok=not np.any(local&(((old*new).sum(1)<=0)|(ar<.55*area)|(ar>1.8*area)))
+        return P,new,ok
+    report={'status':'manual','lift_mm':lift_mm,'upper_depth_mm':upper_mm,'ribcage_lift_mm':rib_mm}
+    if side_masks is not None:
+        report.update(status='retained',reason='No trustworthy shape-preserving side-profile improvement')
+        try:
+            edges=np.unique(np.sort(np.concatenate((t[:,[0,1]],t[:,[1,2]],t[:,[0,2]])),axis=1),axis=0)
+            edges=edges[(abs(S[edges,0])<.118*np.ptp(S[:,1])).all(axis=1)]
+            i,j=edges.T
+            H=float(np.ptp(V[:,1])); chest=float(V[pivots,1].mean())
+            ys=chest+np.arange(-.043,.124,.004)*H
+            align=chest+np.arange(-.099,-.050,.006)*H
+            def profile(p,ys):
+                yi,yj=p[i,1],p[j,1]; zi,zj=p[i,2],p[j,2]
+                result=[]
+                for y in ys:
+                    use=(np.minimum(yi,yj)<=y)&(y<np.maximum(yi,yj))
+                    z=zi[use]+(y-yi[use])/(yj[use]-yi[use])*(zj[use]-zi[use])
+                    if not len(z): raise ValueError('Missing torso contour')
+                    result.append((z.min(),z.max()))
+                return np.array(result)
+            goals=[]; anchor_back=profile(V,align)[:,0]
+            for direction,mask in zip((-1.,1.),side_masks):
+                img=np.asarray(mask)
+                if img.ndim==3: img=img[...,0]
+                img=np.asarray(Image.fromarray(img.astype(np.uint8)).resize((1024,1024),Image.Resampling.NEAREST))>127
+                rr,cc=np.where(img)
+                if not len(rr) or np.ptp(rr)<610:raise ValueError('Incomplete side mask')
+                top=rr.min(); scale=np.ptp(rr)/H
+                def bounds(y):
+                    hits=direction*np.flatnonzero(img[round(top+(V[:,1].max()-y)*scale)])
+                    if len(hits)<20 or len(hits)<.91*(hits.max()-hits.min()+1):
+                        raise ValueError('Side mask contour has a gap or occlusion')
+                    return hits.min()/scale,hits.max()/scale
+                shift=np.median(anchor_back-np.array([bounds(y)[0] for y in align]))
+                goals.append(np.array([bounds(y)[1]+shift for y in ys]))
+            goals=np.asarray(goals)
+            if np.max(np.abs(goals[0]-goals[1]))>.010*H:
+                raise ValueError('Mirrored side contours disagree')
+            baseline=profile(V,ys)[:,1]
+            # Contiguous held-out blocks; require both sides to improve without trading
+            # the lower contour against the upper contour. Zero is always a candidate.
+            train=(np.arange(len(ys))//4)%3!=1
+            near=ys<chest+.037*H
+            def rmse(p,sel):
+                return np.sqrt(np.mean((p[None,sel]-goals[:,sel])**2,axis=1))
+            old_train, old_test=rmse(baseline,train),rmse(baseline,~train)
+            old_lower=rmse(baseline,near)
+            best=None
+            upper_rows=(ys>chest+.040*H)&(ys<chest+.106*H)
+            upper_goal=np.mean(goals[:,upper_rows],axis=0)
+            def kink(z):
+                return float(np.sqrt(np.mean((np.diff(z[upper_rows],2)-np.diff(upper_goal,2))**2)))
+            base_kink=kink(baseline)
+            for u in (0.,3.,6.,9.,12.,15.,18.,21.,24.):
+                for depth in (-18.,-12.,-6.,-3.,0.,3.,6.,9.,12.):
+                    for rib in (0.,3.,6.,9.,12.,15.,18.):
+                        if not (u or depth or rib): continue
+                        p,_,ok=candidate(u,depth,rib)
+                        if not ok: continue
+                        z=profile(p,ys)[:,1]
+                        score,held=rmse(z,train),rmse(z,~train)
+                        if (np.any(score>old_train-.0006) or np.any(held>old_test-.0004) or
+                                np.any(rmse(z,near)>old_lower+.00055) or kink(z)>base_kink):continue
+                        cost=float(np.mean(score))+.000018*(abs(u)+abs(depth)+abs(rib))+2.4*kink(z)
+                        if best is None or cost<best[0]: best=(cost,u,depth,rib,score,held,kink(z))
+            report['baseline_rmse_px']=(old_test*np.ptp(rr)/H).round(3).tolist()
+            if best is not None:
+                _,lift_mm,upper_mm,rib_mm,_,held,after_kink=best
+                report.update(status='applied',reason=None,lift_mm=lift_mm,upper_depth_mm=upper_mm,
+                    ribcage_lift_mm=rib_mm,heldout_rmse_px=(held*np.ptp(rr)/H).round(3).tolist(),
+                    upper_slope_variation_px=[round(e*np.ptp(rr)/H,3) for e in (base_kink,after_kink)])
+        except ValueError as err:
+            report['reason']=str(err)
+    if not (lift_mm or upper_mm or rib_mm):
+        return raw,report
+    P,new,ok=candidate(lift_mm,upper_mm,rib_mm)
+    if not ok:
+        raise ValueError('Chest alignment would fold or stretch the mesh. Reduce the adjustment.')
+    report.update(lift_mm=lift_mm,upper_depth_mm=upper_mm,triangles=len(t),folded_triangles=0,
+        affected_vertices=int(np.any(P!=V,axis=1).sum()), apex_lift_mm=((P-V)[pivots,1]*1000).round(3).tolist())
+    _,ix=np.unique(np.round(S,7),axis=0,return_inverse=True); ix=ix.reshape(-1)
+    f=ix[t].ravel()
+    def smooth(face):
+        total=np.stack([np.bincount(f,weights=np.repeat(face[:,k],3),minlength=ix.max()+1) for k in range(3)],1)
+        return core.normalise(total[ix])
+    active=np.any(P!=V,axis=1)
+    mask=np.isin(ix,np.unique(ix[t[active[t].any(axis=1)].ravel()]))
+    normals=N.copy(); normals[mask]=core.normalise(N[mask]+smooth(new)[mask]-smooth(old)[mask])
+    dest=bytearray(blob)
+    for name,v in [('POSITION',P),('NORMAL',normals)]:
+        ac=doc['accessors'][a[name]];bv=doc['bufferViews'][ac['bufferView']]
+        np.ndarray(v.shape,dtype='<f4',buffer=dest,offset=bv.get('byteOffset',0)+ac.get('byteOffset',0),
+                   strides=(bv.get('byteStride',12),4))[:]=v
+        if name=='POSITION':ac.update(min=v.min(0).tolist(),max=v.max(0).tolist())
+    return glb_io._write(doc,bytes(dest),[]),report
 
 
 def _mpfb_upper_contour_geometry(V, t, R, M, K, O, below_head=None):
@@ -2713,6 +3272,207 @@ def _mpfb_overlap_rgb(old, new, oq, nq, rear, pos):
     return np.where(alpha[:, None] > 0, rgb, old), alpha
 
 
+def _mpfb_register_side_torso(view, verts, tris):
+    """Bounded local registration, validated on held-out contour blocks."""
+    from scipy import ndimage
+    photo=view['image']; fg=view['mask']
+    _,top,_,bottom=core.bbox(fg); h=bottom-top
+    if h<100:
+        return
+    start=max(0,int(top+.15*h)); stop=min(photo.shape[0],int(top+.39*h))
+    coords=core.view_coords(verts,view['direction'],view.get('up'))
+    screen=coords[:,:2]*view['scale']+view['offset']-[0,start]
+    mesh=core.rasterise(screen,coords[:,2],tris,photo.shape[1],stop-start)[0]>=0
+    ref=fg[start:stop]
+    def spans(m):
+        a=m.argmax(axis=1); b=m.shape[1]-1-m[:,::-1].argmax(axis=1)
+        gaps=(m[:,1:]!=m[:,:-1]).sum(1)
+        return a,b,(gaps==2)&(b-a>.022*h)
+    a,b,ok1=spans(mesh);u,v,ok2=spans(ref)
+    delta=np.column_stack([u-a,v-b]).astype(np.float32)
+    valid=ok1&ok2&(np.max(np.abs(delta),axis=1)<.022*h)&(np.ptp(delta,axis=1)<.017*h)
+    iy=np.arange(len(delta)); block=max(6,round(h*.01))
+    held=(iy//block)%3==1
+    train=valid&~held
+    check=valid&held
+    if train.sum()<40 or check.sum()<18:
+        return
+    shift=np.interp(iy,iy[train],np.median(delta[train],axis=1))
+    factor=np.interp(iy,iy[train],np.clip((v[train]-u[train])/np.maximum(1,b[train]-a[train]) - 1.,-.05,.05))
+    factor=ndimage.gaussian_filter1d(factor,max(2.,h*.005))
+    shift=ndimage.gaussian_filter1d(shift,max(2.,h*.005))
+    dist=ndimage.distance_transform_edt(~valid)
+    weight=np.clip(1.-dist/max(4.,.014*h),0.,1.)
+    fade=np.minimum(np.clip(iy/(.016*h),0,1),np.clip((len(iy)-1-iy)/(.022*h),0,1))
+    shift=np.clip(shift,-.010*h,.010*h)*weight*fade
+    factor*=weight*fade
+    mid=.5*(a+b)
+    modeled=shift[:,None]+factor[:,None]*(np.column_stack([a,b])-mid[:,None])
+    orig=np.abs(delta[check]); residual=np.abs(delta[check]-modeled[check])
+    if residual.mean() > orig.mean()*.88 or np.any(np.percentile(residual,90,axis=0)>np.percentile(orig,90,axis=0)+.1):
+        return
+    y,x=np.mgrid[start:stop,:photo.shape[1]]
+    xin=x+shift[:,None]+factor[:,None]*np.clip(x-mid[:,None],-.5*(b-a)[:,None],.5*(b-a)[:,None])
+    view['image']=photo.copy()
+    view['image'][start:stop]=core.sample(photo,xin+.5,y+.5)
+    view['mask']=fg.copy()
+    view['mask'][start:stop]=fg[y,np.rint(xin).astype(int).clip(0,photo.shape[1]-1)]
+    view['torso_registration']={'eligible_rows':int(valid.sum()),'heldout_rows':int(check.sum()),
+        'edge_mae_px':[round(float(orig.mean()),2),round(float(residual.mean()),2)],
+        'edge_p90_px':[np.round(np.percentile(orig,90,axis=0),2).tolist(),np.round(np.percentile(residual,90,axis=0),2).tolist()],
+        'max_shift_px':round(float(np.abs(modeled).max()),2),'max_width_change_pct':round(float(np.abs(factor).max())*100.,2)}
+
+
+def _mpfb_warm_skin_rgb(rgb):
+    r, g, b = np.moveaxis(rgb, -1, 0)
+    return ((r-b)>.083)&((r-g)>.025)&((g-b)>.014)&((r-g)<.32)&(g>.20)
+
+
+def _mpfb_skin_only_guard(out, base, surf, expected, suspect, owned, donors, height):
+    """Fallback only on anatomy-supported exposed skin, with same-surface evidence."""
+    from scipy import ndimage
+    from scipy.spatial import cKDTree
+    p,n=surf['positions'],surf['normals']
+    valid=surf['covered']
+    local_warm=_mpfb_warm_skin_rgb(out.astype(np.float32)/255.)
+    # Exclude the matching source mask boundary and the projected strap boundary.
+    confident=ndimage.binary_erosion(local_warm & valid,iterations=3)
+    seed=confident & expected & ~suspect & (owned!=0)
+    unresolved=expected & ~local_warm & ((out.max(-1)-out.min(-1))<29)
+    unresolved|=suspect & ~local_warm
+    flags=np.zeros(valid.shape,np.uint8)
+    changes=suspect & local_warm & (donors>=1)&(donors<=3)
+    flags[changes]=donors[changes]
+    targets=np.flatnonzero(unresolved)
+    if not len(targets) or seed.sum()<64:
+        restore=suspect & ~local_warm
+        out[restore]=base[restore]
+        return flags,0,int(restore.sum())
+    anchors=np.flatnonzero(seed)[::3]
+    ps=p.reshape(-1,3); ns=n.reshape(-1,3); color=out.reshape(-1,3)
+    tree=cKDTree(ps[anchors])
+    accepted=0
+    for a in range(0,len(targets),20000):
+        take=targets[a:a+20000]
+        ds,ix=tree.query(ps[take],k=16,distance_upper_bound=.033*height)
+        ids=anchors[np.minimum(ix,len(anchors)-1)]
+        delta=ps[ids]-ps[take,None,:]
+        aligned=np.einsum('nki,ni->nk',ns[ids],ns[take])
+        displaced=np.abs(np.einsum('nki,ni->nk',delta,ns[take]))
+        allowed=np.isfinite(ds)&(aligned>.36)&(displaced<.011*height)
+        weights=np.where(allowed, np.maximum(aligned,0)**2/np.maximum(ds,.002*height)**2, 0.)
+        enough=allowed.sum(1)>=5
+        weights/=np.maximum(weights.sum(1,keepdims=True),1e-9)
+        rgb=color[ids].astype(np.float32)
+        solution=np.einsum('nk,nki->ni',weights,rgb)
+        scatter=np.einsum('nk,nk->n',weights,np.max(np.abs(rgb-solution[:,None]),axis=-1))
+        enough&=(scatter<34)&_mpfb_warm_skin_rgb(solution/255.)
+        good=take[enough]
+        color[good]=np.rint(solution[enough]).clip(0,255).astype(np.uint8)
+        flags.ravel()[good]=7
+        accepted+=len(good)
+    restore=suspect & ~local_warm & (flags==0)
+    out[restore]=base[restore]
+    return flags,int(accepted),int(restore.sum())
+
+
+def _mpfb_lateral_cloth_uv(out, surf, owners, locked, blocked):
+    """Same-chart fabric repair for occlusion artifacts, preserving material edges."""
+    from scipy import ndimage
+    p,n=surf['positions'],surf['normals']
+    valid=surf['covered']
+    zs=p[...,2][valid]
+    xs=p[...,0][valid]
+    h=float(np.ptp(zs)); mid=.5*(float(xs.min())+float(xs.max()))
+    z=(p[...,2]-float(zs.min()))/h
+    x=np.abs(p[...,0]-mid)/h
+    cool=(np.ptp(out,axis=-1)<29)&~_mpfb_warm_skin_rgb(out.astype(np.float32)/255.)
+    lo=out.min(-1); hi=out.max(-1)
+    # Scope to the lateral garment band; no skin, shoulder strap or front texel.
+    lateral=valid & (z>.701)&(z<.765)&(x>.048)&(x<.099)&(np.abs(n[...,0])>.54)&(n[...,2]>-.60)
+    # In this band the actual output has a contiguous cloth region. Do not
+    # synthesize a region where the same mesh is wearing a differently cut top.
+    fabric=ndimage.binary_opening(cool & valid,iterations=3)
+    seeds=fabric & (lo>64)&(hi<170) & (owners!=0)&(owners!=7) & ~blocked
+    occluded=ndimage.binary_dilation(blocked|(owners==7),iterations=14)
+    admit=lateral & ~locked & (owners!=0) & cool & (occluded|((lo<58)|(hi>162)))
+    # A connected target must be within the actual cloth island, not just near
+    # another UV island in the atlas or adjacent to the hem/armhole.
+    admit &= ndimage.distance_transform_edt(fabric) >= 4
+    labels,count=ndimage.label(valid)
+    changed=np.zeros_like(valid)
+    for idx in np.unique(labels[admit]):
+        if idx==0:continue
+        rr,cc=np.where(admit & (labels==idx))
+        if not len(rr):continue
+        crop=(slice(max(0,rr.min()-110),min(out.shape[0],rr.max()+111)),
+              slice(max(0,cc.min()-110),min(out.shape[1],cc.max()+111)))
+        region=labels[crop]==idx
+        same=seeds[crop]&region
+        if np.count_nonzero(same)<48:continue
+        tile=out[crop]
+        mask=admit[crop]&region
+        mass=ndimage.gaussian_filter(same.astype(np.float32),25.)
+        d0=ndimage.distance_transform_edt(~same)
+        selectable=mask&(mass>.13)&(d0<75.)
+        if not selectable.any():continue
+        dst=np.stack([ndimage.gaussian_filter(np.where(same,tile[...,j],0).astype(np.float32),25.)[selectable]/mass[selectable]
+                      for j in range(3)],axis=-1)
+        cur=tile[selectable].astype(np.float32)
+        error=np.abs(dst-cur).max(axis=1)
+        amount=(.76*np.clip((error-10.)/25.,0,1)*np.clip(mass[selectable]/.34,0,1)
+                *np.clip(1.-d0[selectable]/105.,0.,1.))
+        changed[crop][selectable]=amount>.08
+        tile[selectable]=np.rint(cur+amount[:,None]*np.clip(dst-cur,-72,72)).clip(0,255).astype(np.uint8)
+    return changed
+
+
+def _mpfb_rebuild_covered_cloth(out, surf, locked, owners, blocked):
+    """Recover a simple fabric's underarm albedo using both trusted camera interiors."""
+    from scipy import ndimage
+    p,n=surf['positions'],surf['normals']; valid=surf['covered']
+    z0=float(p[...,2][valid].min()); h=float(np.ptp(p[...,2][valid]))
+    mid=.5*(float(p[...,0][valid].min())+float(p[...,0][valid].max()))
+    x=(p[...,0]-mid)/h; z=(p[...,2]-z0)/h; yaw=n[...,1]
+    rgb=out.astype(np.float32)
+    mono=(np.ptp(out,axis=-1)<26)&~_mpfb_warm_skin_rgb(rgb/255.)
+    apply=valid&~locked&mono&(np.abs(n[...,0])>.55)&(n[...,2]>-.54)
+    apply&=(z>.698)&(z<.772)&(np.abs(x)>.045)&(np.abs(x)<.102)
+    known=valid&mono&(np.abs(x)<.076)&(np.abs(x)>.012)&(z>.688)&(z<.784)
+    trusted_front=known&(owners==6)&(yaw<-.62)&(out.min(-1)>60)&(out.max(-1)<182)
+    trusted_back=known&(owners==3)&(yaw>.65)&(out.min(-1)>43)&(out.max(-1)<170)
+    # Do not cross the nearest cohesive fabric boundary.
+    support=ndimage.distance_transform_edt(ndimage.binary_closing(mono&valid,iterations=2))
+    apply&=support>4
+    changed=np.zeros_like(valid)
+    for sign in (-1,1):
+        for start in np.arange(.698,.772,.008):
+            take=apply&(x*sign>0)&(z>=start)&(z<start+.008)
+            if not take.any():continue
+            neighbors=(x*sign>0)&(np.abs(z-(start+.004))<.016)
+            f=trusted_front&neighbors; b=trusted_back&neighbors
+            if min(f.sum(),b.sum())<80:continue
+            front=rgb[f]; back=rgb[b]
+            uf=np.median(front,axis=0); ub=np.median(back,axis=0)
+            if max(np.median(np.abs(front-uf)),np.median(np.abs(back-ub)))>16:continue
+            front_y=np.median(p[...,1][f]);back_y=np.median(p[...,1][b])
+            if back_y-front_y<.025*h:continue
+            blend=np.clip((p[...,1][take]-front_y)/(back_y-front_y),0,1)
+            solution=uf[None]*(1-blend[:,None])+ub[None]*blend[:,None]
+            old=rgb[take]
+            # Only correct colors unsupported by both otherwise valid bands.
+            gap=np.max(np.abs(solution-old),axis=-1)
+            suspect=np.clip((gap-12.)/32.,0,1)
+            importance=np.clip((np.abs(n[...,0][take])-.53)/.30,0,1)
+            boundary=np.clip((support[take]-4)/15.,0,1)
+            zfade=np.clip((z[take]-.698)/.013,0,1)*np.clip((.772-z[take])/.014,0,1)
+            a=suspect*importance*boundary*zfade*.88
+            vals=np.rint(old+a[:,None]*np.clip(solution-old,-72,72)).clip(0,255).astype(np.uint8)
+            out[take]=vals
+            changed[take]=(a>.1)
+    return changed
+
+
 def mpfb_ordered_six_view_voxel_fill(glb, images, config):
     """Bake visible voxel samples into only the gaps of a locked front UV atlas."""
     from . import front_voxel_core_v99 as vx
@@ -2743,6 +3503,9 @@ def mpfb_ordered_six_view_voxel_fill(glb, images, config):
     lookup={v['name']:v for v in views}
     for side in ('left', 'right'):
         _mpfb_register_profile_head(lookup[side], verts, tris)
+    if config.get('torso_registration_trial',False):
+        for name in ('left','right','back'):
+            _mpfb_register_side_torso(lookup[name],verts,tris)
     for name in ('left','right','back'):
         if already_albedo or not config.get('guard_front_transition',False):
             break
@@ -2865,6 +3628,22 @@ def mpfb_ordered_six_view_voxel_fill(glb, images, config):
             shadow_report['front_atlas_texels']=int(np.count_nonzero(lift>=.5))
         spill_strength=np.maximum(spill_strength,np.where(profile,profile_weight,0.))
         spill|=profile
+    material_enabled=guard_front_transition and bool(config.get('shoulder_material_guard',False)) and bool(config.get('repair_joins',False))
+    material_expected=material_suspect=None
+    material_reject=0
+    if material_enabled:
+        pp,nn=surf['positions'],surf['normals']
+        hh=float(np.ptp(verts[:,2]))
+        xx=np.abs(pp[...,0]-.5*(float(verts[:,0].min())+float(verts[:,0].max())))/hh
+        zz=(pp[...,2]-float(verts[:,2].min()))/hh
+        # Outer shoulder (away from normal strap placement) and lateral,
+        # downward-facing skin at the underarm. Do not claim side torso cloth.
+        cap=(zz>.803)&(zz<.857)&(xx>.086)&(xx<.174)&(nn[...,2]>.03)
+        pit=(zz>.749)&(zz<.807)&(xx>.088)&(xx<.143)&(nn[...,2]<-.27)&(np.abs(nn[...,0])>.26)
+        material_expected=covered&(cap|pit)
+        material_suspect=material_expected&~original_green&(np.ptp(base,axis=-1)<28)&(base.min(-1)>42)&(base.max(-1)<218)
+        spill|=material_suspect
+        spill_strength[material_suspect]=1.
     green=original_green|spill
     unpainted=covered&green
     pos=surf['positions'][unpainted].astype(np.float32)
@@ -2881,6 +3660,7 @@ def mpfb_ordered_six_view_voxel_fill(glb, images, config):
     if not .0002<=pitch<=.001:
         raise ValueError('Voxel sampling pitch outside supported MPFB range')
     lattice=np.floor(pos/pitch).astype(np.int32)
+    material_need=material_expected[unpainted] if material_enabled else None
     owner=np.zeros(len(pos),np.uint8); colors=np.zeros((len(pos),3),np.float32)
     feather=bool(config.get('feather_registered_overlap',False))
     own_quality=np.zeros(len(pos),np.float32)
@@ -2959,6 +3739,10 @@ def mpfb_ordered_six_view_voxel_fill(glb, images, config):
             cells,inv=np.unique(lattice[candidates],axis=0,return_inverse=True); inv=np.asarray(inv).reshape(-1)
             rgb=np.zeros((len(cells),3),np.float32); seen=np.zeros(len(cells),bool)
             blocked_cells=np.zeros(len(cells),bool) if shadow_from_arm is not None else None
+            if material_enabled:
+                need_cells=np.zeros(len(cells),bool)
+                np.logical_or.at(need_cells,inv,material_need[candidates])
+                source_skin=ndimage.binary_erosion(_mpfb_warm_skin_rgb(vv['image']) & v['mask'],iterations=max(2,round(min(sh)/650))).astype(np.float32)
             for a in range(0,len(cells),200000):
                 hi=min(a+200000,len(cells))
                 coords=core.view_coords((cells[a:hi]+.5)*pitch,direction,v.get('up'))
@@ -2989,6 +3773,14 @@ def mpfb_ordered_six_view_voxel_fill(glb, images, config):
                     if edge.any():
                         color[ix[edge]]=vx.sample(masked_rgb,gx[edge],gy[edge])/weight[edge,None]
                         corrected_donor_samples+=int(edge.sum())
+                if material_enabled and np.any(need_cells[a:hi]):
+                    ix=np.flatnonzero(ok & need_cells[a:hi])
+                    if len(ix):
+                        gx,gy=donor[ix].T
+                        confidence=vx.sample_grid(source_skin,gx,gy)
+                        permitted=(confidence>.97)&_mpfb_warm_skin_rgb(color[ix])&(name in ('left','right','back'))
+                        material_reject+=int((~permitted).sum())
+                        ok[ix[~permitted]]=False
                 rgb[a:hi]=color; seen[a:hi]=ok
             if blocked_cells is not None:
                 blocked_uv_samples[candidates[blocked_cells[inv]]]=True
@@ -3169,6 +3961,35 @@ def mpfb_ordered_six_view_voxel_fill(glb, images, config):
             tiny_background_texels+=int(repair.sum())
     # Refresh the gutters from the final atlas. Stale green or blended pixels
     # outside the islands otherwise leak back into the mesh during filtering.
+    material_report={}
+    material_diag=[]
+    if material_enabled and material_expected.any():
+        source_ids=np.zeros_like(covered,dtype=np.uint8)
+        source_ids[unpainted]=owner
+        flags,nfill,nrestore=_mpfb_skin_only_guard(out,base,surf,material_expected,material_suspect,ownership,source_ids,
+                                                   float(np.ptp(verts[:,2])))
+        cloth_uv=np.zeros_like(covered)
+        if config.get('lateral_cloth_uv_trial',False):
+            blocked=np.zeros_like(covered)
+            blocked[unpainted]=blocked_uv_samples
+            cloth_uv=_mpfb_lateral_cloth_uv(out,surf,ownership,covered&~green,blocked)
+            flags[cloth_uv]=8
+        fabric_resample=np.zeros_like(covered)
+        if config.get('lateral_cloth_rebuild',False):
+            blocked=np.zeros_like(covered)
+            blocked[unpainted]=blocked_uv_samples
+            fabric_resample=_mpfb_rebuild_covered_cloth(out,surf,covered&~green,ownership,blocked)
+            flags[fabric_resample]=8
+        measured|=(flags>0)|cloth_uv|fabric_resample
+        tint=np.array([[42,51,59],[66,169,251],[248,134,54],[95,213,141],[130,104,193],[187,85,130],[159,164,168],[247,218,68],[232,109,215]],np.uint8)
+        diag=np.zeros_like(out)
+        diag[covered]=tint[ownership[covered]]
+        sel=flags>0
+        diag[sel]=tint[flags[sel]]
+        material_diag=[_png(diag)]
+        material_report={'suspect_front':int(material_suspect.sum()),'invalid_camera_voxels':material_reject,
+                         'camera_handoff_texels':int(np.count_nonzero(sel&(flags<7))),
+                         'surface_fallback_texels':nfill,'restore_original_uncertain':nrestore,'same_chart_cloth_texels':int(cloth_uv.sum()),'fabric_rebuild_texels':int(fabric_resample.sum())}
     ring = np.zeros_like(covered)
     if dilated.any():
         dist, nearest = ndimage.distance_transform_edt(~dilated,return_indices=True)
@@ -3207,13 +4028,14 @@ def mpfb_ordered_six_view_voxel_fill(glb, images, config):
             'grazing_front_spill_candidates':int(spill.sum()),'measured_join_texels':int(measured.sum()),'protected_direct_atlas_equal':True,
             'feathered_donor_overlap_samples':overlap_count,
             'donor_overlap_method':'smooth_linear_rgb_v2' if feather else 'disabled',
+            'shoulder_material_guard':material_report,
             'original_front_kept':int((covered&~original_green&~spill).sum()),
             'remaining_uncovered':stats['uncovered']-repaired,'donor_tone_texels':tone_texels,
             'views':[{'name':'front','mode':'direct frontal RGB preserved; only the marked grazing spill can be corrected' if spill.any() else 'approved RGB texels locked byte-for-byte'}]+
             [{'name':a['name'],'iou':round(a['iou'],4),'mirrored':a['mirrored'],
               'fit_strategy':a['fit_strategy'],'up':a.get('up'),
               'full_body_iou':a.get('full_body_iou'),'sole_source_coverage':a.get('sole_source_coverage'),
-              'profile_edge_error_px':a.get('profile_edge_error_px')} for a in views]}
+              'profile_edge_error_px':a.get('profile_edge_error_px'),'torso_registration':a.get('torso_registration')} for a in views]}
     depth = _Depth(verts, tris)
     if config.get('alignment_review'):
         front = {'name': 'front', 'image': images['front_image'], 'direction': (0., 1., 0.),
@@ -3223,7 +4045,7 @@ def mpfb_ordered_six_view_voxel_fill(glb, images, config):
     else:
         views_png = _views_png(views, depth)
     return {'glb':glb_io.repaint(model,binary,{mat:{'baseColor':_png(out)}}),'report':report,
-            'previews':[_png(out)],'hair_masks':[],'segmentation_previews':[],'views_png':views_png}
+            'previews':[_png(out)],'hair_masks':[],'segmentation_previews':material_diag,'views_png':views_png}
 
 
 def _prepare(p):
@@ -4386,7 +5208,7 @@ def mpfb_manual_fit(raw, settings):
 
 
 
-def mpfb_refine_body_contours(raw, reference, left, left_mask, camera):
+def mpfb_refine_body_contours(raw, reference, left, left_mask, camera, chest_mask=None):
     """Fit the measured torso breadth/depth and visible arm bands, not individual characters."""
     from PIL import Image,ImageDraw
     from scipy import ndimage
@@ -4474,6 +5296,7 @@ def mpfb_refine_body_contours(raw, reference, left, left_mask, camera):
             mix=np.clip((X-lo)/np.maximum(hi-lo,3),0,1)
             move=np.interp(Y,xx,d[:,0])*(1-mix)+np.interp(Y,xx,d[:,1])*mix
             fade=sm((Y-(tp+.220*hh))/(.036*hh))*sm(((tp+(.535 if p==0 else .621)*hh)-Y)/(.044*hh))
+            if chest_mask is not None:fade*=1.-chest_mask
             if p==0:fade*=1-sm((abs(X-lateral)-.147*hh)/(.047*hh))
             q[:,0 if p==0 else 2]+=a*move*fade/(scale if p==0 else -side_scale)
             return q
