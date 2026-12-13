@@ -2687,6 +2687,32 @@ def _mpfb_profile_uv_join(out, surf, editable, side_direct, ear, bad, strength, 
     return changed
 
 
+def _mpfb_overlap_rgb(old, new, oq, nq, rear, pos):
+    """Feather registered donors only. Inputs are sRGB in [0,1]."""
+    def ramp(x, lo, hi):
+        t = np.clip((x-lo)/(hi-lo), 0., 1.)
+        return t*t*(3.-2.*t)
+
+    # Match the admission cutoffs so a newly eligible donor starts at zero.
+    authority = (1.-ramp(oq, .26, .77))*ramp(nq, .24, .83)
+    rear_weight = rear*ramp(nq, .35, .55)
+    z = pos[:, 2]
+    waist = ramp(z, .735, .775)*(1.-ramp(z, .975, 1.015))
+    chest = ramp(z, 1.16, 1.20)*(1.-ramp(z, 1.41, 1.45))
+    chest *= 1.-ramp(np.abs(pos[:, 0]), .20, .24)
+    gap = np.abs(old-new).mean(axis=1)
+    guard = np.maximum(waist, chest)*ramp(gap, .09, .19)
+    # Keep some protection against fabric spill even for rear-facing samples.
+    alpha = authority*(.68+.19*rear_weight)*(1.-.63*guard)
+    def linear(c):
+        return np.where(c <= .04045, c/12.92, ((c+.055)/1.055)**2.4)
+    base = linear(old)
+    mixed = base+(linear(new)-base)*alpha[:, None]
+    rgb = np.where(mixed <= .0031308, 12.92*mixed,
+                   1.055*np.maximum(mixed, 0.)**(1./2.4)-.055)
+    return np.where(alpha[:, None] > 0, rgb, old), alpha
+
+
 def mpfb_ordered_six_view_voxel_fill(glb, images, config):
     """Bake visible voxel samples into only the gaps of a locked front UV atlas."""
     from . import front_voxel_core_v99 as vx
@@ -2982,19 +3008,7 @@ def mpfb_ordered_six_view_voxel_fill(glb, images, config):
             overlap=(best>0)&(owner>0)
             n=np.flatnonzero(overlap)
             old=colors[n]; new=dest[n]; oq=own_quality[n]; nq=strength[n]
-            # Strong authority behind the side silhouette; smooth with eased
-            # incidence so changing donor does not create a step.
-            a=np.clip((.79-oq)/.53,0.,1.)
-            a=a*a*(3.-2.*a)*np.clip((nq-.22)/.61,0.,1.)
-            central_rear=(best[n]==3)&(nq>.45)
-            # Use outline-relative locations instead of hue alone around
-            # actual fabric edges: accept strong rear geometry, but cap other
-            # mixtures between differently classified donor colors.
-            wardrobe_band=((pos[n,2]>.755)&(pos[n,2]<.995))|((pos[n,2]>1.18)&(pos[n,2]<1.43)&(abs(pos[n,0])<.22))
-            rgb_gap=abs(old-new).mean(axis=1)
-            gate=np.where(wardrobe_band & (rgb_gap>.14) & ~central_rear,.37,1.)
-            a*=np.where(central_rear,.87,.68)*gate
-            blend=old+(new-old)*a[:,None]
+            blend,a=_mpfb_overlap_rgb(old,new,oq,nq,best[n]==3,pos[n])
             colors[n]=blend
             overlap_count+=int((a>.04).sum())
         mask=(best>0)&(owner==0)
@@ -3192,6 +3206,7 @@ def mpfb_ordered_six_view_voxel_fill(glb, images, config):
             'repair_joins':repair_joins,'surface_holes_filled':repaired,'join_band_texels':blended,
             'grazing_front_spill_candidates':int(spill.sum()),'measured_join_texels':int(measured.sum()),'protected_direct_atlas_equal':True,
             'feathered_donor_overlap_samples':overlap_count,
+            'donor_overlap_method':'smooth_linear_rgb_v2' if feather else 'disabled',
             'original_front_kept':int((covered&~original_green&~spill).sum()),
             'remaining_uncovered':stats['uncovered']-repaired,'donor_tone_texels':tone_texels,
             'views':[{'name':'front','mode':'direct frontal RGB preserved; only the marked grazing spill can be corrected' if spill.any() else 'approved RGB texels locked byte-for-byte'}]+
