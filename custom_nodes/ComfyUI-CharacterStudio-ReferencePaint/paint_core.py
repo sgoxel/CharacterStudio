@@ -362,7 +362,92 @@ def mpfb_attach_profile(raw, receipt):
     return glb_io._write(model,binary,[])
 
 
-def mpfb_load_native_body(raw, project, template, blender, eye_body_fit=None, body_profile=None, native_catalog=None, auto_measurements=None):
+def mpfb_a_pose_angle(mask):
+    """Return the bilateral descending arm slope in a complete front mask."""
+    y,x=np.where(mask)
+    if len(x)<100:return None
+    H=float(y.max()-y.min())
+    if H<.65*mask.shape[0] or not .49<(x.max()-x.min())/H<.84:return None
+    centres=x[y<=y.min()+.1*H]
+    if len(centres)<10:return None
+    mid=float(np.median(centres))
+    angle=[]
+    for sign in (-1,1):
+        reach=(mid-x.min()) if sign<0 else (x.max()-mid)
+        vals=[]
+        for f in np.linspace(.51,.82,9):
+            dist=reach*f
+            hits=np.flatnonzero(mask[:,int(round(mid+sign*dist))])
+            if len(hits)<4 or len(hits)>.105*H:return None
+            cy=float(np.median(hits))
+            if not .17<(cy-y.min())/H<.48:return None
+            vals.append((dist,cy))
+        u,v=np.asarray(vals).T
+        slope,offset=np.polyfit(u,v,1)
+        w=float(np.degrees(np.arctan(slope)))
+        if not 27.<w<60. or float(np.max(np.abs(v-(slope*u+offset))))>.017*H:return None
+        angle.append(w)
+    return float(np.mean(angle)) if abs(angle[0]-angle[1])<=10. else None
+
+def mpfb_a_pose_reference(front):
+    """Recognize an A-pose only from a neutral-background front image."""
+    from scipy import ndimage
+    z=np.asarray(front,np.float32)[...,:3]
+    stride=max(1,min(z.shape[:2])//1024)
+    z=z[::stride,::stride]
+    edge=np.concatenate((z[0],z[-1],z[:,0],z[:,-1]))
+    bg=np.median(edge,axis=0)
+    noise=np.max(np.abs(edge-bg),axis=1)
+    threshold=max(7.,float(np.percentile(noise,99))+4.)
+    if np.ptp(bg)>4 or threshold>16:return None
+    mask=np.max(np.abs(z-bg),axis=2)>threshold
+    labels,_=ndimage.label(mask); sizes=np.bincount(labels.ravel()); sizes[0]=0
+    if sizes.max()<.035*mask.size:return None
+    return mpfb_a_pose_angle(labels==sizes.argmax())
+
+def mpfb_repair_local_fold(stock, target, triangles, native_ids):
+    """Bounded projection inside an accepted pose; leave broad failures alone."""
+    s=stock[triangles]
+    c=np.cross(s[:,1]-s[:,0],s[:,2]-s[:,0])
+    lengths=np.linalg.norm(c,axis=1)
+    active=lengths>1e-12
+    unit=c/np.maximum(lengths[:,None],1e-12)
+    def signed(shape):
+        s=shape[triangles]
+        return np.einsum('ij,ij->i',np.cross(s[:,1]-s[:,0],s[:,2]-s[:,0]),unit)
+    before=signed(target)
+    bad=active&(before<=0)
+    if not bad.any():return target, None
+    if bad.sum()>8:return target, None
+    _,group=np.unique(native_ids,return_inverse=True)
+    support=np.unique(group[triangles[bad]])
+    if support.size>24:return target,None
+    members={k:np.flatnonzero(group==k) for k in support}
+    if any(len(np.unique(group[triangle]))!=3 for triangle in triangles[bad]):return target,None
+    out=target.astype(np.float64,copy=True)
+    margin=np.where(bad,.22*lengths,0.)
+    for _ in range(24):
+        failing=np.flatnonzero(active&(signed(out)<=margin))
+        if not len(failing):break
+        for i in failing:
+            ids=triangles[i]
+            if any(k not in members for k in group[ids]):return target,None
+            x,y,z=out[ids]; n=unit[i]
+            g1=np.cross(z-x,n);g2=np.cross(n,y-x); g=np.array([-g1-g2,g1,g2])
+            denom=float(np.sum(g*g))
+            if denom<=1e-18:return target,None
+            q=float(np.dot(np.cross(y-x,z-x),n))
+            for k,delta in zip(group[ids],g*((margin[i]+.03*lengths[i]-q)/denom)):
+                out[members[k]]+=delta
+    out=out.astype(np.float32)
+    disp=np.linalg.norm(out-target,axis=1)
+    maxdisp=float(disp.max())
+    if (active&(signed(out)<=margin)).any() or maxdisp>.003*np.ptp(stock[:,1]):
+        return target,None
+    return out,{'triangles_corrected':int(bad.sum()),'vertices_corrected':int(np.count_nonzero(disp>1e-7)),
+                'max_offset_model_units':maxdisp}
+
+def mpfb_load_native_body(raw, project, template, blender, eye_body_fit=None, body_profile=None, native_catalog=None, auto_measurements=None, a_pose_angle=None):
     """Read a saved MPFB body shape through Blender's evaluated mesh and preserve the existing UV layout."""
     import base64
     import json
@@ -1142,7 +1227,43 @@ def fit_native_chest_shape(obj, records, baseline):
     c,b=map(best[1].get,keys)
     for cup in np.clip(c+np.array([-.045,0.,.045]),.04,.96):
         for firm in np.clip(b+np.array([-.065,0.,.065]),.04,.96):visit(cup,firm)
-    change={k:v for k,v in best[1].items() if abs(v-seed[k])>1e-6}
+    # Fit vertical distribution with the actual MPFB targets. A translated
+    # whole profile can conceal a low apex, so score these in the locked frame.
+    vertical=('breast/breast-trans-down-up','breast/breast-volume-vert-down-up')
+    if all(k in baseline for k in vertical) and anchors.any() and lo.any() and main.sum()>=12 and (main&hold).any():
+        seed4={**best[1],**{k:baseline[k] for k in vertical}}
+        def locked(curve):
+            # Allow for the subsequent bounded lift, tapered at the rib and collar.
+            support=np.interp(rows,[.651,.685,.714,.745,.779,.797],[0.,.1,1.,1.,.25,0.])
+            shift=np.clip(best[0][3],0.,.012)
+            z=np.interp(rows-shift*support,f,curve)
+            delta=(z-z[anchors].mean())[None,:]-(goals-span)
+            region=(rows>=.668)&(rows<=.777)
+            def err(mask):return np.sqrt(np.mean(delta[:,mask]**2,axis=1))
+            slope=np.diff(z[region],2)
+            return (float(err(region&~hold).mean()+.25*np.max(abs(slope))),err(region&hold),err(lo))
+        try:
+            set_native(obj,seed4)
+            curve=observe()
+            if curve is not None:
+                base=locked(curve); optimum=base[0]; selected=seed4
+                for dc,df in ((0.,0.),(.03,.05),(-.03,.05)):
+                    for up in (0.,.15,.30):
+                        for fullness in (0.,.2,.4):
+                            trial=dict(zip(keys+vertical,(float(np.clip(seed4[keys[0]]+dc,.04,.96)),
+                                float(np.clip(seed4[keys[1]]+df,.04,.96)),up,fullness)))
+                            set_native(obj,trial); count+=1
+                            curve=observe()
+                            if curve is None:continue
+                            cost,test,lower=locked(curve)
+                            cost+=.00015*(up+fullness)+.005*(abs(dc)+abs(df))
+                            if (cost<optimum-.00003 and np.all(test<base[1]) and
+                                    np.all(lower<=base[2]+.00055) and topology_is_valid(obj)):
+                                optimum=cost;selected=trial
+                set_native(obj,selected)
+                best=(evaluate(observe()),selected)
+        finally:set_native(obj,{k:baseline[k] for k in seed4})
+    change={k:v for k,v in best[1].items() if abs(v-baseline[k])>1e-6}
     return change,{'status':'applied' if change else 'retained','tested':count,'values':best[1],
                    'before_holdout':before[1].tolist(),'after_holdout':best[0][1].tolist(),
                    'profile_vertical_registration':float(best[0][3])}
@@ -1395,6 +1516,22 @@ def evaluate(path, capture_eyes=False):
     applied = read_native(objects[0]) if catalog else read_weights(objects[0])
     if extended_macros:
         applied.update(extend_manual_macros(objects[0],extended_macros))
+    a_angle=options.get('a_pose_angle')
+    if capture_eyes and a_angle is not None:
+        if not 27.<=float(a_angle)<=60. or not pose_by_bone:
+            raise ValueError('A-pose is outside the validated native fitting range')
+        # The image slope samples elbow and forearm; the native shoulder baseline
+        # is slightly shallower. Keep the user's original values in the receipt.
+        change_pose({'pose/'+side+'_shoulder':-(float(a_angle)-3.2)
+                     for side in ('left','right')})
+        rig=next(m.object for m in objects[0].modifiers if m.type=='ARMATURE')
+        for side,sign in (('L',1),('R',-1)):
+            for name,share in (('lowerarm01',.30),('lowerarm02',.42),('wrist',.28)):
+                bone=rig.pose.bones[name+'.'+side]
+                rot=bone.matrix_basis.to_quaternion()@Quaternion(Vector((0,1,0)),radians(-60.*share*sign))
+                if bone.rotation_mode=='QUATERNION':bone.rotation_quaternion=rot
+                else:bone.rotation_euler=rot.to_euler(bone.rotation_mode)
+        bpy.context.view_layer.update()
     state = bpy.context.evaluated_depsgraph_get()
     obj = objects[0].evaluated_get(state)
     data = obj.data
@@ -1449,7 +1586,7 @@ np.savez(output, base=base, posed=posed, normal=normal,
             np.savez(stock_file,positions=stock['world'],indices=stock['indices'])
         options_file.write_text(json.dumps({'weights':body_profile,'targets':MPFB_BODY_PROFILE,
                                             'catalog':native_catalog,'measurements':auto_measurements,
-                                            'stock_geometry':str(stock_file)}),encoding='utf8')
+                                            'stock_geometry':str(stock_file),'a_pose_angle':a_pose_angle}),encoding='utf8')
         # Keep the existing trusted inline worker below Windows' command-line size limit.
         payload=base64.b64encode(zlib.compress(worker.encode('utf8'))).decode('ascii')
         expr=f"import base64,zlib;exec(zlib.decompress(base64.b64decode({payload!r})).decode('utf8'))"
@@ -1495,6 +1632,24 @@ np.savez(output, base=base, posed=posed, normal=normal,
     target = mapped[triangles]
     cross = np.cross(original[:,1]-original[:,0],original[:,2]-original[:,0])
     new_cross = np.cross(target[:,1]-target[:,0],target[:,2]-target[:,0])
+    if a_pose_angle is not None:
+        adjusted,repair=mpfb_repair_local_fold(positions,mapped,triangles,index)
+        if repair is not None:
+            changed=np.linalg.norm(adjusted-mapped,axis=1)>1e-7
+            mapped=adjusted
+            target=mapped[triangles]
+            new_cross=np.cross(target[:,1]-target[:,0],target[:,2]-target[:,0])
+            _,weld=np.unique(index,return_inverse=True)
+            vertex_normal=np.zeros((weld.max()+1,3),np.float64)
+            for k in range(3): np.add.at(vertex_normal,weld[triangles[:,k]],new_cross)
+            local=np.unique(weld[triangles[changed[triangles].any(axis=1)]])
+            affected=np.isin(weld,local)
+            normals=normals.copy()
+            normals[affected]=core.normalise(vertex_normal[weld[affected]])
+        profile['a_pose']={'reference_arm_slope_degrees':float(a_pose_angle),
+                           'native_wrist_twist_distributed':True,'local_repair':repair,
+                           'saved_profile_unchanged':True}
+        movement=np.linalg.norm(mapped-positions,axis=1)
     if np.any((np.linalg.norm(cross,axis=1)>1e-12) & ((cross*new_cross).sum(axis=1)<=0)):
         raise ValueError('The saved MPFB edit flipped or collapsed a body triangle. Reduce the affected adjustment.')
     moved = movement > 1e-7
@@ -1769,7 +1924,23 @@ def _smooth_chest_fields(stock, triangles, lift, upper, ribs):
     return fields[ix].T
 
 
-def mpfb_chest_alignment(stock,raw,lift_mm,upper_mm,side_masks=None,rib_mm=0.):
+def mpfb_chest_roundness(stock,pivots):
+    """Rounded upper arc with smooth support on the anterior chest only."""
+    x,y,z=stock.astype(float).T
+    cx,cy,cz=np.abs(stock[pivots]).mean(axis=0)
+    def ease(t):
+        t=np.clip(t,0.,1.)
+        return t*t*t*(10.-15.*t+6.*t*t)
+    # Keep the lower pole and the sternum fixed. The broad lateral plateau
+    # prevents the envelope jumping from one row of triangles to another.
+    lateral=ease((abs(x)-.008)/.048)*ease((cx+.066-abs(x))/.052)
+    front=ease((z-cz+.081)/.055)
+    dy=y-cy
+    arc=ease((dy+.018)/.051)*ease((.100-dy)/.067)
+    return lateral*front*arc
+
+
+def mpfb_chest_alignment(stock,raw,lift_mm,upper_mm,side_masks=None,rib_mm=0.,round_mm=0.):
     """Mesh-local, shape-preserving chest lift; upper depth is independently adjustable."""
     src,sbuf=glb_io.read_glb(stock); doc,blob=glb_io.read_glb(raw)
     s=glb_io.primitives(src,sbuf)[0]; m=glb_io.primitives(doc,blob)[0]
@@ -1783,18 +1954,19 @@ def mpfb_chest_alignment(stock,raw,lift_mm,upper_mm,side_masks=None,rib_mm=0.):
     ribs=mpfb_ribcage_weight(S,pivots)
     t=m['indices'].reshape(-1,3)
     lift,upper,ribs=_smooth_chest_fields(S,t,lift,upper,ribs)
-    touched=(lift>0)|(upper>0)|(ribs>0)
+    dome=mpfb_chest_roundness(S,pivots)
+    touched=(lift>0)|(upper>0)|(ribs>0)|(dome>0)
     def cross(v):
         q=v[t].astype(float)
         return np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0])
     old=cross(V); area=np.linalg.norm(old,axis=1)
     local=touched[t].any(axis=1)&(area>1e-12)
-    def candidate(u,d,r):
-        P=V.copy(); P[:,1]+=(lift*u+ribs*r)*.001; P[:,2]+=upper*d*.001
+    def candidate(u,d,r,amount=0.):
+        P=V.copy(); P[:,1]+=(lift*u+ribs*r)*.001; P[:,2]+=(upper*d+dome*amount)*.001
         new=cross(P); ar=np.linalg.norm(new,axis=1)
         ok=not np.any(local&(((old*new).sum(1)<=0)|(ar<.55*area)|(ar>1.8*area)))
         return P,new,ok
-    report={'field_version':'smooth_core_v2','status':'manual','lift_mm':lift_mm,'upper_depth_mm':upper_mm,'ribcage_lift_mm':rib_mm}
+    report={'roundness_mm':round_mm,'field_version':'smooth_core_v2','status':'manual','lift_mm':lift_mm,'upper_depth_mm':upper_mm,'ribcage_lift_mm':rib_mm}
     if side_masks is not None:
         report.update(status='retained',reason='No trustworthy shape-preserving side-profile improvement')
         try:
@@ -1803,7 +1975,7 @@ def mpfb_chest_alignment(stock,raw,lift_mm,upper_mm,side_masks=None,rib_mm=0.):
             i,j=edges.T
             H=float(np.ptp(V[:,1])); chest=float(V[pivots,1].mean())
             ys=chest+np.arange(-.043,.124,.004)*H
-            align=chest+np.arange(-.099,-.050,.006)*H
+            center=.5*(V[:,2].min()+V[:,2].max())
             def profile(p,ys):
                 yi,yj=p[i,1],p[j,1]; zi,zj=p[i,2],p[j,2]
                 result=[]
@@ -1813,7 +1985,7 @@ def mpfb_chest_alignment(stock,raw,lift_mm,upper_mm,side_masks=None,rib_mm=0.):
                     if not len(z): raise ValueError('Missing torso contour')
                     result.append((z.min(),z.max()))
                 return np.array(result)
-            goals=[]; anchor_back=profile(V,align)[:,0]
+            goals=[]
             for direction,mask in zip((-1.,1.),side_masks):
                 img=np.asarray(mask)
                 if img.ndim==3: img=img[...,0]
@@ -1826,7 +1998,7 @@ def mpfb_chest_alignment(stock,raw,lift_mm,upper_mm,side_masks=None,rib_mm=0.):
                     if len(hits)<20 or len(hits)<.91*(hits.max()-hits.min()+1):
                         raise ValueError('Side mask contour has a gap or occlusion')
                     return hits.min()/scale,hits.max()/scale
-                shift=np.median(anchor_back-np.array([bounds(y)[0] for y in align]))
+                shift=center-direction*.5*(cc.min()+cc.max())/scale
                 goals.append(np.array([bounds(y)[1]+shift for y in ys]))
             goals=np.asarray(goals)
             if np.max(np.abs(goals[0]-goals[1]))>.010*H:
@@ -1841,34 +2013,50 @@ def mpfb_chest_alignment(stock,raw,lift_mm,upper_mm,side_masks=None,rib_mm=0.):
             old_train, old_test=rmse(baseline,train),rmse(baseline,~train)
             old_lower=rmse(baseline,near)
             best=None
-            upper_rows=(ys>chest+.040*H)&(ys<chest+.106*H)
+            upper_rows=(ys>chest+.019*H)&(ys<chest+.075*H)
             upper_goal=np.mean(goals[:,upper_rows],axis=0)
             def kink(z):
-                return float(np.sqrt(np.mean((np.diff(z[upper_rows],2)-np.diff(upper_goal,2))**2)))
+                residual=np.diff(z[upper_rows],2)-np.diff(upper_goal,2)
+                return float(np.sqrt(np.mean(residual**2))+.45*np.max(abs(np.diff(z[upper_rows],2))))
             base_kink=kink(baseline)
-            for u in (0.,3.,6.,9.,12.,15.,18.,21.,24.):
-                for depth in (-18.,-12.,-6.,-3.,0.,3.,6.,9.,12.):
-                    for rib in (0.,3.,6.,9.,12.,15.,18.):
-                        if not (u or depth or rib): continue
-                        p,_,ok=candidate(u,depth,rib)
-                        if not ok: continue
-                        z=profile(p,ys)[:,1]
-                        score,held=rmse(z,train),rmse(z,~train)
-                        if (np.any(score>old_train-.0006) or np.any(held>old_test-.0004) or
-                                np.any(rmse(z,near)>old_lower+.00055) or kink(z)>base_kink):continue
-                        cost=float(np.mean(score))+.000018*(abs(u)+abs(depth)+abs(rib))+2.4*kink(z)
-                        if best is None or cost<best[0]: best=(cost,u,depth,rib,score,held,kink(z))
+            def choices():
+                for u in range(0,25,3):
+                    for depth in (-18,-12,-6,-3,0,3,6,9,12):
+                        for rib in range(0,19,3):
+                            if u or depth or rib:yield u,depth,rib,0
+                # Refine the best ordinary fit, including a neutral depth option.
+                _,u0,d0,r0,*_=best or (None,0,0,0)
+                for u in sorted({0,6,12,15,18,21,24,u0}):
+                    for depth in sorted({-6,0,3,6,9,12,d0}):
+                        for rib in sorted({0,r0}):
+                            for amount in (3,6,9,12,15,18):
+                                yield u,depth,rib,amount
+            for u,depth,rib,amount in choices():
+                p,_,ok=candidate(u,depth,rib,amount)
+                if not ok:continue
+                z=profile(p,ys)[:,1]+center-.5*(p[:,2].min()+p[:,2].max())
+                score,held=rmse(z,train),rmse(z,~train)
+                if (np.any(score>old_train-.0006) or np.any(held>old_test-.0004) or
+                        np.any(rmse(z,near)>old_lower+.00055)):continue
+                # Penalize isolated turns more than gradual reference curvature.
+                bend=kink(z)
+                arc=(ys>chest-.009*H)&(ys<chest+.066*H)
+                curvature=np.diff(z[arc],2)-np.diff(goals[:,arc].mean(0),2)
+                cost=(float(np.mean(score))+.000012*(u+abs(depth)+rib+amount)
+                      +2.1*bend+.75*np.sqrt(np.mean(curvature**2)))
+                if best is None or cost<best[0]:best=(cost,u,depth,rib,score,held,bend,amount)
             report['baseline_rmse_px']=(old_test*np.ptp(rr)/H).round(3).tolist()
             if best is not None:
-                _,lift_mm,upper_mm,rib_mm,_,held,after_kink=best
+                _,lift_mm,upper_mm,rib_mm,_,held,after_kink,round_mm=best
+                report["roundness_mm"]=round_mm
                 report.update(status='applied',reason=None,lift_mm=lift_mm,upper_depth_mm=upper_mm,
                     ribcage_lift_mm=rib_mm,heldout_rmse_px=(held*np.ptp(rr)/H).round(3).tolist(),
                     upper_slope_variation_px=[round(e*np.ptp(rr)/H,3) for e in (base_kink,after_kink)])
         except ValueError as err:
             report['reason']=str(err)
-    if not (lift_mm or upper_mm or rib_mm):
+    if not (lift_mm or upper_mm or rib_mm or round_mm):
         return raw,report
-    P,new,ok=candidate(lift_mm,upper_mm,rib_mm)
+    P,new,ok=candidate(lift_mm,upper_mm,rib_mm,round_mm)
     if not ok:
         raise ValueError('Chest alignment would fold or stretch the mesh. Reduce the adjustment.')
     report.update(lift_mm=lift_mm,upper_depth_mm=upper_mm,triangles=len(t),folded_triangles=0,
@@ -1986,7 +2174,7 @@ def _mpfb_apply_upper_contour(raw, mask, camera, below_head=None):
     return glb_io._write(model,bytes(buf),[]), stats
 
 
-def mpfb_automatic_width_fit(raw, front, camera, preserve_native_shape=False, fit_upper_contour=False, preserve_native_head=False, profile_raw=None, qwen_aligned_front=False):
+def mpfb_automatic_width_fit(raw, front, camera, preserve_native_shape=False, fit_upper_contour=False, preserve_native_head=False, profile_raw=None, qwen_aligned_front=False, a_pose_angle=None):
     """Register the body to the front reference, with optional X-only silhouette fitting."""
     from scipy import ndimage
     m,b=glb_io.read_glb(raw); g=glb_io.primitives(m,b)[0]
@@ -2021,7 +2209,7 @@ def mpfb_automatic_width_fit(raw, front, camera, preserve_native_shape=False, fi
         raise ValueError('Automatic width fit could not isolate a full figure')
     mask=ndimage.binary_fill_holes(labels==n.argmax())
     x0,y0,x1,y1=map(float,core.bbox(mask)); H=y1-y0; W=x1-x0
-    if min(x0,y0,w-x1,h-y1)<margin or not .72<W/H<1.18:
+    if min(x0,y0,w-x1,h-y1)<margin or (a_pose_angle is None and not .72<W/H<1.18):
         raise ValueError('Automatic width fit requires an uncropped front-facing T-pose')
     def arm_test(m,bx):
         a,b,c,d=map(float,bx); H=d-b
@@ -2029,7 +2217,8 @@ def mpfb_automatic_width_fit(raw, front, camera, preserve_native_shape=False, fi
             rows=np.where(m[:,round(x)])[0]
             if len(rows)<4 or not .10 < (np.median(rows)-b)/H < .32:
                 raise ValueError('Arms do not match a front-facing T-pose')
-    arm_test(mask,(x0,y0,x1,y1))
+    if a_pose_angle is None:arm_test(mask,(x0,y0,x1,y1))
+    elif mpfb_a_pose_angle(mask) is None:raise ValueError("A-pose reference registration failed")
     factor=H/(K*np.ptp(v[:,1]))
     offset=np.array([((x0+x1)/2-O[0])/K-factor*(v[:,0].min()+v[:,0].max())/2,
                      (O[1]-y0)/K-factor*v[:,1].max(),0.])
@@ -2037,7 +2226,11 @@ def mpfb_automatic_width_fit(raw, front, camera, preserve_native_shape=False, fi
     V=v*factor+offset; Q=V[:,:2]*[K,-K]+O
     M=core.rasterise(Q,-V[:,2],t,w,h)[0]>=0
     a,b,c,d=map(float,core.bbox(M))
-    arm_test(M,(a,b,c,d))
+    if a_pose_angle is None:arm_test(M,(a,b,c,d))
+    else:
+        fitted_angle=mpfb_a_pose_angle(M)
+        if fitted_angle is None or abs(fitted_angle-a_pose_angle)>12. or abs(W/H-(c-a)/(d-b))>.13:
+            raise ValueError("Native A-pose does not match the reference arm slope or span")
     if preserve_native_shape:
         score = float((M & mask).sum() / (M | mask).sum())
         return uniform_full_body_resize(raw,resize), {
@@ -2323,7 +2516,222 @@ def mpfb_fit_face_profile(raw, front_reference, left_reference, camera, limits=N
         m=[raster(to_front(v)),raster(to_left(v))];scores=err(m)
         if any(x>y+.08 for x,y in zip(scores,old)) or sum(scores)>=sum(old)-.18:continue
         new=scores;result=m;strength=a;break
-    ref_status={'status':'applied' if strength else 'retained','strength':strength,
+    # The broad crown taper can flatten the forehead even when the whole-head
+    # RMS passes. Refine only the anterior arc above both native eye globes.
+    eyes=doc.get('extras',{}).get('cs_mpfb_eye_positions',{})
+    forehead={}
+    if strength and all(k in eyes for k in ('l_v','r_v')):
+        globes=np.concatenate([np.asarray(eyes[k]) for k in ('l_v','r_v')])
+        eye_top=float(to_front(globes*factor+coeff[3])[:,1].min())
+        span=eye_top-b0
+        if .032*H<span<.105*H:
+            sample=np.arange(b0+.22*span,eye_top-1.,.5)
+            tris=tr[(to_front(v)[tr,1].min(1)<eye_top)]
+            def arc(q):
+                x,y=to_left(q).T
+                i,j=np.concatenate((tris[:,[0,1]],tris[:,[1,2]],tris[:,[2,0]])).T
+                edge_x=[]
+                for level in sample+side_shift:
+                    use=(y[i]<=level)&(y[j]>level)
+                    a,b=i[use],j[use]
+                    if not len(a):return None
+                    edge_x.append(np.min(x[a]+(level-y[a])*(x[b]-x[a])/(y[b]-y[a])))
+                return np.asarray(edge_x)
+            before=arc(v)
+            goal=np.interp(sample+side_shift,np.arange(1024),np.argmax(refs[1],axis=1))-.5
+            if before is not None and np.max(abs(goal-before))<cap:
+                residual=ndimage.gaussian_filter1d(goal-before,max(2.,span*.085))
+                px,py=to_left(v).T
+                h=(py-side_shift-b0)/span
+                depth=px-np.interp(py-side_shift,sample,before)
+                fade=smooth((h-.025)/.33)*smooth((1.-h)/.22)*smooth((span-depth)/(.75*span))
+                shift=fade*np.interp(py-side_shift,sample,residual)
+                rms=lambda curve:float(np.sqrt(np.mean((curve-goal)**2)))
+                for gain in (1.,.65,.35):
+                    trial=v.copy();trial[:,2]-=gain*shift/S
+                    if np.max(abs(trial[:,2]-body[:,2]))*S>cap:continue
+                    n=np.cross(trial[tr[:,1]]-trial[tr[:,0]],trial[tr[:,2]]-trial[tr[:,0]])
+                    ar=np.linalg.norm(n,axis=1)
+                    if np.any((area>1e-9)&(((n*n0).sum(1)<=0)|(ar<area*.35)|(ar>area*2.2))):continue
+                    after=arc(trial)
+                    if after is None or rms(after)>=rms(before)-.08:continue
+                    masks=[result[0],raster(to_left(trial))]
+                    scores=err(masks)
+                    if scores[1]>new[1]+.01:continue
+                    v,result,new=trial,masks,scores
+                    forehead={'arc_rms_px':[rms(before),rms(after)],'eye_top_px':eye_top}
+                    break
+    # HM08 landmarks are vertex IDs in the registered body. Do not assume
+    # this ordering on other meshes, even when vertex counts happen to match.
+    detail={'status':'unsupported topology'}
+    layout=hashlib.sha256(tr.astype('<i4').tobytes()).hexdigest()
+    if strength and layout=='c0d6e996af8542ed81453d777cfab0930dc805d5de121de99232a2ef8678e5a6':
+        face=to_front(v)
+        nose=face[[353,7722]]
+        corners=face[[424,7792]]
+        seam=face[[474,523]].mean(0)
+        half=(corners[1,0]-corners[0,0])*.5
+        center=seam[0]
+        detail={'status':'low landmark contrast'}
+        def dark_pair(points,rx,ry,mouth):
+            out=[]
+            for sign,(cx,cy) in zip((-1,1),points):
+                if mouth:cx=center+sign*.94*half
+                x0,y0=np.floor(np.array([cx-rx,cy-ry])*4).astype(int)
+                x1,y1=np.ceil(np.array([cx+rx,cy+ry])*4).astype(int)
+                if x0<0 or y0<0 or x1>4096 or y1>4096:return None
+                patch=np.asarray(front_reference)[y0:y1,x0:x1,:3].astype(float)
+                I=ndimage.gaussian_filter(patch@[.299,.587,.114],1.15)
+                low,high=np.percentile(I,[1,80])
+                if high-low<22:return None
+                yy0,xx0=np.indices(I.shape)
+                X=(xx0+x0-1.5)/4;Y=(yy0+y0-1.5)/4
+                response=np.clip((high-I)/(high-low)-.46,0,1)
+                labs,count=ndimage.label(response>0)
+                if not count:return None
+                score=ndimage.sum(response**2,labs,np.arange(1,count+1))
+                keep=labs==int(np.argmax(score)+1)
+                if keep.sum()<10 or keep[0].any() or keep[-1].any():return None
+                w=response**2*keep
+                if mouth:
+                    # Locate each outer commissure, not the centroid of the dark lip line.
+                    edge=np.percentile(sign*(X[keep]-center),94)
+                    w*=np.exp(-.5*((sign*(X-center)-edge)/(.115*half))**2)
+                if w.sum()<.01:return None
+                out.append([np.average(X,weights=w),np.average(Y,weights=w)])
+            return np.array(out)
+        if np.shape(front_reference)[:2]==(4096,4096) and half>4:
+            holes=dark_pair(nose,.315*half,.57*half,False)
+            lips=dark_pair(corners,.65*half,.61*half,True)
+            valid=lambda pair:pair is not None and abs(pair[0,1]-pair[1,1])<.22*half
+            if (valid(holes) and valid(lips) and
+                    .55<np.ptp(holes[:,0])/np.ptp(nose[:,0])<1.45 and
+                    .68<np.ptp(lips[:,0])/(2*half)<1.48 and
+                    .72*half<lips[:,1].mean()-holes[:,1].mean()<1.7*half):
+                X,Y=face.T
+                depth=to_left(v)[:,0]
+                # The nose tip is visible in profile. Fade the nostril correction
+                # across the tip and stop before the eyes, cheeks and chin.
+                tip=depth[297]
+                front_gate=smooth((tip+2.45*half-depth)/(.94*half))
+                def field(base,target,mouth):
+                    x,y=base.mean(0)
+                    k=np.clip((X-base[0,0])/np.ptp(base[:,0]),0,1)
+                    delta=target-base
+                    disp=(1-k[:,None])*delta[0]+k[:,None]*delta[1]
+                    if mouth:
+                        gate=smooth((2.45*half-abs(X-x))/(1.33*half))
+                        gate*=smooth((y+1.43*half-Y)/(1.08*half))
+                        mid=smooth(1.-abs(X-center)/half)
+                        disp[:,1]+=mid*(lip_y-seam[1]-delta[:,1].mean())
+                    else:
+                        gate=smooth((1.53*half-abs(X-x))/(.84*half))
+                        gate*=smooth((Y-y+1.24*half)/(.89*half))
+                        gate*=smooth((depth-tip)/(.63*half))
+                        # Protect the septum and the low point of the nasal tip.
+                        gate*=.21+.62*smooth(abs(X-x)/(.58*half))
+                        disp[:,0]*=.55
+                    return disp*(gate*front_gate)[:,None]
+                # Locate the mouth seam between the two corners. A pale gap
+                # between red bands indicates visible teeth on an open smile.
+                mx,my=lips.mean(0)
+                cols=np.arange(round((mx-.44*half)*4),round((mx+.44*half)*4))
+                rows=np.arange(round((my-.53*half)*4),round((my+.70*half)*4))
+                rows=np.clip(rows,0,4095);cols=np.clip(cols,0,4095)
+                band=front_reference[rows[:,None],cols].astype(float).mean(axis=1)
+                red=ndimage.gaussian_filter1d(band[:,0]-band[:,1],1.2)
+                luma=ndimage.gaussian_filter1d(band.mean(1),1.2)
+                row_px=(rows-1.5)/4
+                center_band=abs(row_px-my)<half*.17
+                k=np.flatnonzero(center_band)
+                low_red=k[np.argmin(red[k])]
+                teeth=(np.max(red[:k[0]])>red[low_red]+12 and np.max(red[k[-1]:])>red[low_red]+12)
+                lip_y=float(row_px[low_red if teeth else k[np.argmin(luma[k])]])
+                lip_y=float(np.clip(lip_y,my-.085*half,my+.085*half))
+                mix=smooth((Y-(nose[:,1].mean()+.07*half))/(seam[1]-nose[:,1].mean()-.28*half))
+                move=(1-mix[:,None])*field(nose,holes,False)+mix[:,None]*field(corners,lips,True)
+                detail={'status':'retained','seam_y':lip_y,'source':np.vstack([nose,corners]).tolist(),
+                        'reference':np.vstack([holes,lips]).tolist()}
+                for gain in (1.,.92,.8,.65,.5):
+                    q=v.copy();q[:,:2]+=gain*move/[S,-S]
+                    if np.max(abs(q-v))*S>cap:continue
+                    # Match the lip profile after vertical fitting without
+                    # translating the nose tip or the orbital area.
+                    fxy=to_front(q); sy=fxy[:,1]
+                    section=tr[(sy[tr].min(1)<seam[1]+half)&(sy[tr].max(1)>seam[1]-1.6*half)]
+                    ii,jj=np.concatenate([section[:,[0,1]],section[:,[1,2]],section[:,[2,0]]]).T
+                    levels=np.arange(seam[1]-1.52*half,seam[1]+.96*half,.5)
+                    side_x=to_left(q)[:,0]
+                    offsets=[]
+                    for level in levels:
+                        keep=(sy[ii]<=level)&(sy[jj]>level)
+                        i0,i1=ii[keep],jj[keep]
+                        if not len(i0):break
+                        proj=side_x[i0]+(level-sy[i0])/(sy[i1]-sy[i0])*(side_x[i1]-side_x[i0])
+                        offsets.append(np.interp(level,yy,targets[1][:,0])-proj.min())
+                    if len(offsets)==len(levels):
+                        relief=np.clip(ndimage.gaussian_filter1d(offsets,2.1),-2.2,2.2)
+                        fade=smooth((sy-levels[0])/(half*.44))*smooth((levels[-1]-sy)/(half*.37))
+                        fade*=smooth((1.95*half-abs(X-center))/(1.25*half))*front_gate
+                        fade*=smooth((depth-tip)/(.48*half))
+                        q[:,2]-=.80*gain*fade*np.interp(sy,levels,relief)/S
+                    n=np.cross(q[tr[:,1]]-q[tr[:,0]],q[tr[:,2]]-q[tr[:,0]])
+                    ar=np.linalg.norm(n,axis=1)
+                    if np.any((area>1e-9)&(((n*n0).sum(1)<=0)|(ar<area*.35)|(ar>area*2.2))):continue
+                    masks=[raster(to_front(q)),raster(to_left(q))]
+                    scores=err(masks)
+                    if scores[0]>new[0]+.02 or scores[1]>new[1]+.15:continue
+                    v,result,new=q,masks,scores
+                    detail.update(status='applied',gain=gain,actual_seam_y=float(to_front(v)[[474,523],1].mean()),after=to_front(v)[[353,7722,424,7792]].tolist())
+                    break
+    ear_fit={'status':'retained'}
+    if strength and layout=='c0d6e996af8542ed81453d777cfab0930dc805d5de121de99232a2ef8678e5a6':
+        # Paired HM08 helix landmarks ordered from the crown to the lobe.
+        rim=np.array([13009,13012,13018,13013,13019,13015,13014,13026,13027,13028,13025,13024])
+        pair=np.stack([rim,rim-7129])
+        profile=to_left(v)
+        arc=profile[pair].mean(0)
+        height=arc[-1,1]-arc[0,1]
+        if 12<height<.06*H and np.all(np.diff(arc[:,1])>0):
+            gray=ndimage.gaussian_filter(np.asarray(images[1],float).mean(2),.88)
+            levels=np.arange(round(arc[0,1]+.14*height),round(arc[0,1]+.83*height))
+            base_x=np.interp(levels,arc[:,1],arc[:,0])
+            offsets=np.arange(-round(height*.23),round(height*.31)+1)
+            sample_x=base_x[:,None]+offsets
+            rows=np.broadcast_to(levels[:,None],sample_x.shape)
+            values=ndimage.map_coordinates(gray,[rows,sample_x],order=1)
+            grad=-np.gradient(values,axis=1)
+            peak=grad.argmax(1)
+            delta=offsets[peak]
+            valid=(grad.max(1)>7)&(peak>0)&(peak<len(offsets)-1)
+            if valid.mean()>.55:
+                center=np.median(delta[valid])
+                valid&=abs(delta-center)<.13*height
+                if valid.mean()>.52 and abs(center)>.45:
+                    target=ndimage.gaussian_filter1d(np.interp(levels,levels[valid],delta[valid]),2.5)
+                    # Surface distance avoids moving the scalp beneath a projecting ear.
+                    from scipy.sparse import csr_matrix
+                    from scipy.sparse.csgraph import dijkstra
+                    weld,index=np.unique(np.round(v,7),axis=0,return_inverse=True)
+                    e=np.unique(np.sort(index[tr[:,[0,1,1,2,2,0]].reshape(-1,2)],axis=1),axis=0)
+                    dist=np.linalg.norm(weld[e[:,0]]-weld[e[:,1]],axis=1)*S
+                    graph=csr_matrix((dist,e.T),shape=(len(weld),len(weld)))
+                    reach=dijkstra(graph,directed=False,indices=index[pair.ravel()],min_only=True)[index]
+                    fall=smooth(1.-reach/(height*.74))
+                    shift=fall*np.interp(profile[:,1],levels,target)
+                    for gain in (1.,.9,.8,.7,.6,.5,.4,.3):
+                        q=v.copy();q[:,2]-=gain*shift/S
+                        n=np.cross(q[tr[:,1]]-q[tr[:,0]],q[tr[:,2]]-q[tr[:,0]])
+                        ar=np.linalg.norm(n,axis=1)
+                        if np.any((area>1e-9)&(((n*n0).sum(1)<=0)|(ar<area*.35)|(ar>area*2.2))):continue
+                        if np.max(abs(q-body))*S>cap:continue
+                        m=raster(to_left(q))
+                        if not np.array_equal(m,result[1]):continue
+                        v=q
+                        ear_fit={'status':'applied','rim':pair.tolist(),'gain':gain,
+                                 'median_target_px':float(center),'moved':int((fall>0).sum())}
+                        break
+    ref_status={'status':'applied' if strength else 'retained','strength':strength,'forehead':forehead,'facial_detail':detail,'ears':ear_fit,
         'ruler':'pixels at 1024 px reference scale','front_rms_before_after':list(map(lambda z:round(z,3),(old[0],new[0]))),
         'left_profile_rms_before_after':list(map(lambda z:round(z,3),(old[1],new[1]))),
         'folded_triangles':0,'body_vertices_changed':0}
@@ -2354,7 +2762,7 @@ def mpfb_fit_face_profile(raw, front_reference, left_reference, camera, limits=N
     def font(n):
         try:return ImageFont.truetype('C:/Windows/Fonts/segoeui.ttf',n)
         except OSError:return ImageFont.load_default()
-    d.text((16,12),'Stage 5  |  Face shape only',font=font(28),fill='white')
+    d.text((16,12),'Stage 6  |  Face shape only',font=font(28),fill='white')
     d.text((16,49),'Fixed 1024 px frame  |  White: incoming mesh  |  Cyan: fitted  |  Gold: reference edge',font=font(15),fill='white')
     for i,(im,ref,old_m,new_m) in enumerate(zip(images,refs,baseline,result)):
         t=b0 if i==0 else t1; m=mid if i==0 else mid1; x0=max(0,round(m-.082*H)); x1=min(1024,round(m+.082*H))
@@ -2365,13 +2773,24 @@ def mpfb_fit_face_profile(raw, front_reference, left_reference, camera, limits=N
             arr[edge0]=col
         tile=Image.fromarray(arr[y0:y1,x0:x1]).resize(((x1-x0)*scale,(y1-y0)*scale),Image.Resampling.NEAREST)
         X=34+445*i;Y=110;out.paste(tile,(X,Y))
-        d.text((X,Y-25),('Front' if i==0 else 'Left profile (right is its mirror)')+f'   {old[i]:.2f} to {new[i]:.2f} px RMS',font=font(17),fill='white')
+        d.text((X,Y-37),('Front' if i==0 else 'Left profile')+f'   {old[i]:.2f} to {new[i]:.2f} px RMS',font=font(17),fill='white')
         for x in range((x0//32+1)*32,x1,32):
             px=X+scale*(x-x0);d.line((px,Y-3,px,Y+3),fill='white')
             d.text((px-9,Y-14),str(x),font=font(9),fill='white')
         for y in range((y0//24+1)*24,y1,24):
             py=Y+scale*(y-y0);d.text((X-22,py-5),str(y),font=font(9),fill='white')
             for q in range(X,X+tile.width,13):d.line((q,py,min(q+5,X+tile.width),py),fill='#ffda78')
+        if i==0 and detail.get('status')=='applied':
+            for key,color in [('source','white'),('after','#00e4f4'),('reference','#f4c158')]:
+                for a,b in detail[key]:
+                    x=X+(a-x0)*scale;y=Y+(b-y0)*scale
+                    if key=='reference':
+                        d.line((x-4,y,x+4,y),fill=color);d.line((x,y-4,x,y+4),fill=color)
+                    else:d.ellipse((x-3,y-3,x+3,y+3),outline=color)
+    label='Nose and mouth fit  |  '+detail['status']
+    if detail['status']=='applied':
+        label+=f"  |  Lip seam Y (target / fitted)  {detail['seam_y']:.2f} / {detail['actual_seam_y']:.2f} px"
+    d.text((16,480),label,font=font(15),fill='white')
     d.text((16,508),f"Result: {ref_status['status']}  |  Body vertices changed: 0  |  Folded triangles: 0",font=font(15),fill='#ffda78')
     return glb_io._write(doc,blob,[]),out,ref_status
 
@@ -2406,12 +2825,6 @@ def mpfb_fit_eyelid_rims(raw, eye_mask, camera, spheres):
         for t in ts[(ts[:,:,1].min(1)<500)&(ts[:,:,1].max(1)>=0)]:pen.polygon([tuple(k) for k in t],1)
         a=np.asarray(im);bounds=(a.any(1),np.argmax(a,1),a.shape[1]-1-np.argmax(a[:,::-1],1))
         return (bounds,pts) if coords else bounds
-    lock=np.ones(len(v),float)
-    for angle in (-60,60):
-        (ok,left,right),pts=silhouette(v,angle,S,coords=True)
-        x,y=pts.T;y=np.clip(y,0,len(ok)-1)
-        dist=np.minimum(x-left[y],right[y]-x)
-        lock=np.minimum(lock,smooth((dist-2.)/7.))
     for name,(ry,rx) in zip(('r','l'),slices):
         globe=np.asarray(spheres[name+'_v'])*F+transform[3]
         gt=np.asarray(spheres[name+'_f'],dtype=int); px=uv(globe)
@@ -2422,9 +2835,11 @@ def mpfb_fit_eyelid_rims(raw, eye_mask, camera, spheres):
         if (wh<15).any() or (wh>230).any():continue
         dst=np.asarray(eye_mask)[lo[1]:hi[1],lo[0]:hi[0]]>.5
         ids,_,dz=core.rasterise(px-lo,-globe[:,2],gt,*wh)
-        def see(q):
+        def see(q,shift=None):
+            if shift is None:gi,gz=ids,dz
+            else:gi,_,gz=core.rasterise(px-lo+shift,-globe[:,2],gt,*wh)
             _,_,skin=core.rasterise(uv(q)-lo,-q[:,2],tr,*wh)
-            return (ids>=0)&(dz<skin-.00002)
+            return (gi>=0)&(gz<skin-.00002)
         def box(m):
             y,x=np.where(m)
             return np.array([x.min()+lo[0],y.min()+lo[1],x.max()+1+lo[0],y.max()+1+lo[1]],float)
@@ -2432,32 +2847,63 @@ def mpfb_fit_eyelid_rims(raw, eye_mask, camera, spheres):
         prior=see(cur)
         if prior.sum()<25:continue
         origin=box(prior);c=(origin[:2]+origin[2:])*.5
-        fac=np.clip((target[2:]-target[:2])/np.maximum(origin[2:]-origin[:2],1),.78,1.30)
+        fac=np.clip((target[2:]-target[:2])/np.maximum(origin[2:]-origin[:2],1),.65,1.30)
         D=np.clip(tc-c,[-7,-9],[7,9]); relative=uv(cur)-c
-        front=smooth((cur[:,2]-.086)/.013); rxr=float(np.clip((origin[2]-origin[0])*.87,24.,49.)); ryr=float(np.clip((origin[3]-origin[1])*1.4,17.,28.))
+        front=smooth((cur[:,2]-.065)/.022); rxr=float(np.clip((origin[2]-origin[0])*1.1,30.,59.)); ryr=float(np.clip((origin[3]-origin[1])*1.7,23.,35.))
         rad=np.sqrt((relative[:,0]/rxr)**2+(relative[:,1]/ryr)**2)
-        upper=np.clip((origin[3]-origin[1])*1.1,12.,22.)
-        wt=(1-smooth((rad-.42)/.58))*front*lock
-        wt[(relative[:,1]<-upper)|(abs(relative[:,0])>rxr)]=0
+        # Flat support over the opening, with a smooth transition into surrounding skin.
+        wt=(1-smooth((rad-.55)/.45))*front
+        # Sample the two lid curves at corresponding fractions of the opening.
+        def curves(m):
+            x=np.flatnonzero(m.any(0))
+            y=np.stack((m[:,x].argmax(0),len(m)-m[::-1,x].argmax(0)))
+            return x+lo[0]+.5,ndimage.gaussian_filter1d(y.astype(float),2,axis=1)+lo[1]
+        xx,edges=curves(prior);tx,target_edges=curves(dst)
+        delta=D+relative*(fac-1)
+        ax=relative[:,0]+c[0]
+        edge_delta=[]
+        for a,b in zip(edges,target_edges):
+            e=np.interp(ax,xx,a)
+            edge_delta.append(np.interp(ax+delta[:,0],tx,b)-e-D[1]-(e-c[1])*(fac[1]-1))
+        blend=smooth(.5+relative[:,1]/max(8.,origin[3]-origin[1]))
+        correction=np.clip((1-blend)*edge_delta[0]+blend*edge_delta[1],-3,3)
         baseline=score(prior); best=(baseline,cur,prior,0.)
-        for gain in (.92,.82,.66,.50,.35):
-            xy=(D+relative*(fac-1))*wt[:,None]*gain
+        shift_used=np.zeros(2)
+        for gain,shape in ((1.,.65),(1.,0.),(.92,.45),(.92,0.),(.82,0.),(.66,0.),(.50,0.),(.35,0.)):
+            xy=delta.copy();xy[:,1]+=shape*correction;xy*=wt[:,None]*gain
             can=cur.copy();can[:,:2]+=xy/[S,-S]
             n=np.cross(can[tr[:,1]]-can[tr[:,0]],can[tr[:,2]]-can[tr[:,0]])
             length=np.linalg.norm(n,axis=1)
             if np.any((area>1e-9)&(((n*old).sum(1)<=0)|(length<area*.28)|(length>area*3))):continue
-            vis=see(can);p=score(vis)
-            if p>best[0]+.004:best=(p,can,vis,gain)
-        if best[0]>=baseline+.025:cur=best[1]
+            for shift in (np.zeros(2),D*gain,D*gain*.5):
+                vis=see(can,shift);p=score(vis)
+                if p>best[0]+.004:
+                    best=(p,can,vis,gain);shift_used=shift
+        if best[0]>=baseline+.025:
+            cur=best[1]
+            if shift_used.any():
+                moved=np.array(spheres[name+'_v'],dtype=float)
+                moved[:,:2]+=shift_used/[S*F,-S*F]
+                doc.setdefault('extras',{}).setdefault('cs_mpfb_eye_positions',{})[name+'_v']=moved.tolist()
         else:best=(baseline,cur,prior,0.)
         rec.append({'side':name,'reference':target.tolist(),'original':origin.tolist(),'fitted':box(best[2]).tolist(),
                     'overlap_before_after':[round(baseline,4),round(best[0],4)],'gain':best[3]})
     change=np.any(abs(cur-v)>1e-10,axis=1)
     if not change.any():return raw,{'status':'retained','eyes':rec}
-    if change.sum()>1100 or not np.array_equal(cur[:,2],v[:,2]):return raw,{'status':'retained','reason':'non-local eye envelope'}
+    if change.sum()>1400 or not np.array_equal(cur[:,2],v[:,2]):return raw,{'status':'retained','reason':'non-local eye envelope'}
     comparison=[(a,silhouette(v,a,S),silhouette(cur,a,S)) for a in (0,-30,30,-60,60,-90,90)]
     drift=[(a,999 if not np.array_equal(l[0],r[0]) else max(int(np.max(abs(l[k][l[0]]-r[k][r[0]]))) for k in (1,2))) for a,l,r in comparison]
-    if any(n>0 for a,n in drift):
+    # At 60 degrees the eyelid itself can form the outline. Only permit
+    # a local change there, with exact front, three-quarter and profile locks.
+    rows=np.arange(500)+50
+    near=np.zeros(500,bool)
+    for eye in rec:
+        a,b=eye['original'],eye['reference']
+        near|=(rows>=min(a[1],b[1])-18)&(rows<=max(a[3],b[3])+18)
+    for angle,l,r in comparison:
+        if abs(angle)==60 and any(np.any((l[k]!=r[k])&~near) for k in (1,2)):
+            return raw,{'status':'retained','reason':'outline outside lids changed','eyes':rec}
+    if any(n>(6 if abs(a)==60 else 0) for a,n in drift):
         return raw,{'status':'retained','reason':'an outer silhouette moved','outer_drift_by_angle_4096px':drift,'eyes':rec}
     pos=loc.copy();pos[change]+=((cur-v)[change]/F).astype(pos.dtype)
     normals=glb_io.accessor(doc,blob,attr['NORMAL']).copy()
@@ -3504,6 +3950,107 @@ def _mpfb_rebuild_covered_cloth(out, surf, locked, owners, blocked):
     return changed
 
 
+
+def _mpfb_exposed_skin_joins(out, surf, owners, center, floor, height):
+    """Remove verified neutral shoulder contamination and soften low-confidence leg joins.
+
+    Coordinates are normalized by fitted stature. Require local skin support;
+    do not replace a gray garment colour just because it is gray.
+    """
+    from scipy import ndimage
+    from scipy.spatial import cKDTree
+    pts, normals = surf['positions'], surf['normals']
+    cover = surf['covered'] & (owners != 0)
+    x=(pts[...,0]-center)/height
+    z=(pts[...,2]-floor)/height
+    absx=np.abs(x)
+    sample=out.astype(np.float32)
+    span=np.ptp(sample,axis=-1)
+    warm=_mpfb_warm_skin_rgb(sample/255.)
+    lum=sample@np.array([.2126,.7152,.0722],np.float32)
+    edited=np.zeros_like(cover)
+    report={'shoulder':0,'legs':0,'neutral_shoulder_input_owners':{}}
+    cap=cover&(z>.805)&(z<.875)&(absx>.030)&(absx<.157)&(normals[...,2]>.43)
+    bad=cap&(span<29)&(lum>64)&(lum<177)
+    for i in range(1,7):
+        count=int(np.count_nonzero(bad&(owners==i)))
+        if count:report['neutral_shoulder_input_owners'][str(i)]=count
+    # Fill across UV islands only across nearby, similarly oriented points.
+    # Leave trim, hair and direct frontal garment pixels out of the support.
+    cap_support=cover&(z>.802)&(z<.875)&(absx>.032)&(absx<.181)&(normals[...,2]>.22)
+    cap_support&=warm&(span>=31)&(lum>140)
+    cap_support=ndimage.binary_erosion(cap_support,iterations=2)
+    for side in (-1,1):
+        use=np.flatnonzero(bad&(x*side>0))
+        seed=np.flatnonzero(cap_support&(x*side>0))[::4]
+        if len(seed)<32 or not len(use):continue
+        pp=pts.reshape(-1,3); nn=normals.reshape(-1,3); rgb=out.reshape(-1,3)
+        tree=cKDTree(pp[seed])
+        for start in range(0,len(use),10000):
+            tgt=use[start:start+10000]
+            dd,ix=tree.query(pp[tgt],k=32,distance_upper_bound=.078*height)
+            ids=seed[np.minimum(ix,len(seed)-1)]
+            delta=pp[ids]-pp[tgt,None,:]
+            agree=np.einsum('nki,ni->nk',nn[ids],nn[tgt])
+            plane=np.abs(np.einsum('nki,ni->nk',delta,nn[tgt]))
+            ok=np.isfinite(dd)&(agree>.48)&(plane<.020*height)
+            w=np.where(ok,np.maximum(agree,0)**3/np.maximum(dd,.004*height)**1.45,0.)
+            w/=np.maximum(w.sum(1,keepdims=True),1e-9)
+            donor=rgb[ids].astype(np.float32)
+            value=np.einsum('nk,nki->ni',w,donor)
+            scatter=np.einsum('nk,nk->n',w,np.max(np.abs(donor-value[:,None]),axis=-1))
+            good=(ok.sum(1)>=8)&(scatter<24)&_mpfb_warm_skin_rgb(value/255.)
+            flat=tgt[good]
+            rgb[flat]=np.rint(value[good]).clip(0,255).astype(np.uint8)
+            edited.ravel()[flat]=True
+            report['shoulder']+=len(flat)
+    # Match the strips on the leg flanks to nearby skin at the same height
+    # on the same limb, not to the other leg, feet or a global RGB constant.
+    for side in (-1,1):
+        leg=cover&(z>.049)&(z<.477)&(x*side>.004)
+        direct=leg&(owners==6)&warm&(lum>91)&(span>25)&(-normals[...,1]>.44)
+        if direct.sum()<1000:continue
+        lev=np.linspace(.04,.49,25)
+        lim=z[direct]; ref=sample[direct]
+        med=[]
+        for v in lev:
+            local=np.abs(lim-v)<.027
+            med.append(np.median(ref[local],axis=0) if local.sum()>=100 else [np.nan]*3)
+        med=np.asarray(med)
+        valid=np.isfinite(med[:,0])
+        if valid.sum()<17:continue
+        roi=leg&(np.abs(normals[...,0])>.23)&(normals[...,1]>-.70)&(lum>49)
+        # Never lift dark cloth: a strip must be within a believable skin
+        # shadow range and near a lateral surface on both sides of the seam.
+        ids=np.where(roi)
+        if len(ids[0])==0:continue
+        rgb=sample[ids]
+        match=np.column_stack([np.interp(z[ids],lev[valid],med[valid,k]) for k in range(3)])
+        luma=np.array([.2126,.7152,.0722],np.float32)
+        loss=(match-rgb)@luma
+        chroma_loss=np.ptp(match,axis=1)-span[ids]
+        support=(loss<75)&(chroma_loss>-12)&(rgb[:,0]>=rgb[:,2]-2)&(rgb[:,1]>=rgb[:,2]-3)
+        # Smoothstep in both geometry and colour removes the stark boundary
+        # while preserving the knee, natural contours and warm skin detail.
+        severity=core.smoothstep(loss,4.,38.)*core.smoothstep(chroma_loss,-1.,26.)
+        # All credible lateral skin joins use a shared continuous blend;
+        # the abrupt colour contrast must not decide where the seam ends.
+        shell=core.smoothstep(np.abs(normals[...,0][ids]),.23,.70)
+        shell*=core.smoothstep(normals[...,1][ids],-.70,-.29)
+        shell*=core.smoothstep(z[ids],.049,.092)*(1.-core.smoothstep(z[ids],.411,.477))
+        skin_gate=core.smoothstep(rgb[:,0]-rgb[:,2],7.,17.)*core.smoothstep(loss,-15.,3.)
+        a=shell*support*np.maximum(.88*skin_gate,.97*severity)
+        mask=a>.018
+        if not mask.any():continue
+        coords=tuple(v[mask] for v in ids)
+        target=match[mask]-4.5+np.clip((rgb[mask]-match[mask])@luma,-15.,12.)[:,None]*.14
+        corrected=np.rint(rgb[mask]+a[mask,None]*(target-rgb[mask])).clip(0,255).astype(np.uint8)
+        out[coords]=corrected
+        edited[coords]=True
+        report['legs']+=int(mask.sum())
+    return edited, report
+
+
 def mpfb_ordered_six_view_voxel_fill(glb, images, config):
     """Bake visible voxel samples into only the gaps of a locked front UV atlas."""
     from . import front_voxel_core_v99 as vx
@@ -3522,6 +4069,9 @@ def mpfb_ordered_six_view_voxel_fill(glb, images, config):
     prepped={}
     shadow_report={}
     already_albedo=bool(config.get('reference_inputs_are_albedo',False))
+    # A-pose Stage 8 donors are freshly generated Qwen projections, not the
+    # separately extracted front albedo. Keep the front and eye atlas locks.
+    a_pose_donors=bool(model.get('extras',{}).get('cs_mpfb_body_profile',{}).get('a_pose'))
     for key,image in images.items():
         if key=='front_image':continue
         im=np.asarray(image,np.float32)[...,:3].copy()
@@ -3538,10 +4088,60 @@ def mpfb_ordered_six_view_voxel_fill(glb, images, config):
         for name in ('left','right','back'):
             _mpfb_register_side_torso(lookup[name],verts,tris)
     for name in ('left','right','back'):
-        if already_albedo or not config.get('guard_front_transition',False):
+        if (already_albedo and not a_pose_donors) or not config.get('guard_front_transition',False):
             break
         view=lookup[name]
         view['image'],shadow_report[name]=_mpfb_reference_shadow(view['image'],view['mask'])
+    # Re-register the side donors before voxel sampling. Work in a common
+    # nose-left frame and anchor the light/dark transition to the helix.
+    registered_ears={}
+    ears=model.get('extras',{}).get('cs_face_profile_fit',{}).get('ears',{})
+    if ears.get('status')=='applied':
+        from scipy import ndimage
+        for name in ('left','right'):
+            view=lookup[name]; flip=name=='right'
+            photo=view['image'][:,::-1] if flip else view['image']
+            points=core.view_coords(verts,view['direction'],view.get('up'))
+            arc=points[np.asarray(ears['rim'])[int(flip)],:2]*view['scale']+view['offset']
+            if flip:arc[:,0]=photo.shape[1]-arc[:,0]
+            top,bottom=arc[0,1],arc[-1,1];h=bottom-top
+            if h<12 or np.any(np.diff(arc[:,1])<=0):continue
+            x0,y0=np.floor([arc[:,0].max()-1.35*h,top-.65*h]).astype(int)
+            x1,y1=np.ceil([arc[:,0].max()+.70*h,bottom+.65*h]).astype(int)
+            if min(x0,y0)<0 or x1>photo.shape[1] or y1>photo.shape[0]:continue
+            patch=photo[y0:y1,x0:x1]
+            luminance=ndimage.gaussian_filter(patch.mean(2),max(.8,h*.036))
+            def sample(x,y):
+                return ndimage.map_coordinates(luminance,[y-y0-.5,x-x0-.5],order=1,mode='nearest')
+            # Measure the vertical displacement of the top of the rim.
+            scan=np.arange(-round(h*.24),round(.21*h)+1)
+            sx,sy=np.meshgrid(arc[0,0]+np.arange(0,.22*h),top+scan)
+            step=np.gradient(sample(sx,sy).mean(1))
+            dy=float(scan[step.argmax()]) if step.max()>6 else 0.
+            rows=np.linspace(top+.13*h,bottom-.15*h,21)
+            edge=np.interp(rows,arc[:,1],arc[:,0])
+            offsets=np.arange(-round(.23*h),round(.28*h)+1)
+            x=edge[:,None]+offsets
+            y=np.broadcast_to((rows+dy)[:,None],x.shape)
+            grad=-np.gradient(sample(x,y),axis=1)
+            peak=grad.argmax(1)
+            valid=(peak>0)&(peak<len(offsets)-1)&(grad.max(1)>6)
+            if valid.sum()<11:continue
+            delta=ndimage.gaussian_filter1d(np.interp(rows,rows[valid],offsets[peak[valid]]),3.)
+            yy,xx=np.mgrid[y0:y1,x0:x1]+.5
+            def fade(z):
+                t=np.clip(z,0.,1.)
+                return t*t*(3.-2.*t)
+            dx=xx-arc[:,0].max()
+            alpha=fade((dx/h+1.25)/.67)*fade((.66-dx/h)/.56)
+            alpha*=fade((yy-top+.62*h)/(.62*h))*fade((bottom+.62*h-yy)/(.62*h))
+            px=xx+alpha*np.interp(yy,rows,delta)
+            py=yy+alpha*dy
+            if np.min(np.diff(px,axis=1))<.22 or np.min(np.diff(py,axis=0))<.22:continue
+            mapped=core.sample(photo,px,py)
+            patch[:]=np.where((alpha>0)[...,None],mapped,patch)
+            registered_ears[name]=(arc,h)
+            print('[Character Studio] Ear registration',name,float(np.median(delta)),dy,flush=True)
     surf=_surface(p,size)
     covered=surf['covered']
     from scipy import ndimage
@@ -3849,9 +4449,11 @@ def mpfb_ordered_six_view_voxel_fill(glb, images, config):
         ownership[unpainted]=owner
         eye_pending=np.zeros_like(covered);eye_pending[unpainted]=eye
         out,repaired,blended=_mpfb_volume_join_repair(out,surf,covered&~green,ownership,eye_pending)
-        if config.get('harmonize_donor_tone',False):
+        if config.get('harmonize_donor_tone',False) or a_pose_donors:
             tone_texels=_mpfb_harmonize_donor_tone(out,surf,covered&~green,ownership)
-        if config.get('measured_join_patches'):
+        # Hand-authored recipes were measured at fixed T-pose positions.
+        # A-pose uses registered geometry instead of those fixed offsets.
+        if config.get('measured_join_patches') and not a_pose_donors:
             recipes=config['measured_join_patches']
             if profile_join:
                 # Do not mix legacy hand-drawn head/neck ellipses into the
@@ -3894,6 +4496,48 @@ def mpfb_ordered_six_view_voxel_fill(glb, images, config):
         # Only ear-band pixels newly touched outside the normal editable set
         # are recorded as such; do not mark protected central face.
         measured|=need & profile_ear & (np.any(out!=base,axis=-1))
+    # Resolve registered ear folds at native texel centers. Adjacent voxels on
+    # opposite sides of a thin helix otherwise share a front or back sample.
+    for name,(arc,h) in registered_ears.items():
+        view=lookup[name]
+        direction=np.asarray(view['direction'])
+        axis=surf['positions'][...,0]
+        middle=(float(verts[:,0].max())+float(verts[:,0].min()))*.5
+        sign=-direction[0]
+        scale=view['scale']
+        dist=(axis-middle)*sign*scale
+        select=covered & (dist>.97*h) & (surf['positions'][...,2]>verts[:,2].max()-.14*np.ptp(verts[:,2]))
+        iy,ix=np.where(select)
+        if not len(ix):continue
+        xyz=surf['positions'][iy,ix]
+        xy=core.view_coords(xyz,direction,view.get('up'))[:,:2]*scale+view['offset']
+        x,y=xy.T
+        local_x=x if name=='left' else view['image'].shape[1]-x
+        rel=(local_x-arc[:,0].max())/h
+        level=(y-arc[0,1])/h
+        weight=fade((rel+.99)/.31)*fade((.32-rel)/.27)
+        weight*=fade((level+.24)/.25)*fade((1.25-level)/.27)
+        weight*=fade((dist[iy,ix]/h-.97)/.26)
+        use=weight>.001
+        if not np.any(use):continue
+        iy,ix=iy[use],ix[use]
+        color=core.sample(view['image'],x[use],y[use])
+        # Match the ear's midtone to its existing front-lit skin, excluding
+        # the green sentinel and deep shadows. Preserve local fold contrast.
+        source=base[iy,ix].astype(np.float32)
+        reliable=(~original_green[iy,ix])&(weight[use]>.85)&(source[:,0]>source[:,2]+8)
+        reliable&=(source.mean(1)>45)&(color.mean(1)>55)
+        if reliable.sum()>64:
+            bias=np.median(source[reliable],axis=0)-np.median(color[reliable],axis=0)
+            bias=np.clip(bias,-42.,30.)
+            center_color=np.median(color[reliable],axis=0)
+            detail=np.clip((color-center_color)*.28,-15.,9.)
+            color=color+(bias*.82+detail)*fade((color.mean(1)-30.)/65.)[:,None]
+            print('[Character Studio] Ear tone',name,bias.tolist(),flush=True)
+        mix=weight[use,None]*.98
+        mix*=core.sample(view['mask'].astype(np.float32)[...,None],x[use],y[use]).reshape(-1,1)
+        out[iy,ix]=np.rint(out[iy,ix]*(1-mix)+color*mix).clip(0,255).astype(np.uint8)
+        measured[iy,ix]|=mix[:,0]>0
     gray_front_handoff=0
     garment_front_handoff=0
     if gray_front_edge.any() or garment_front_edge.any():
@@ -4021,6 +4665,10 @@ def mpfb_ordered_six_view_voxel_fill(glb, images, config):
         material_report={'suspect_front':int(material_suspect.sum()),'invalid_camera_voxels':material_reject,
                          'camera_handoff_texels':int(np.count_nonzero(sel&(flags<7))),
                          'surface_fallback_texels':nfill,'restore_original_uncertain':nrestore,'same_chart_cloth_texels':int(cloth_uv.sum()),'fabric_rebuild_texels':int(fabric_resample.sum())}
+    exposed_report={}
+    if material_enabled and a_pose_donors:
+        edits,exposed_report=_mpfb_exposed_skin_joins(out,surf,ownership,mid_asset_x,asset_floor,asset_height)
+        measured|=edits
     ring = np.zeros_like(covered)
     if dilated.any():
         dist, nearest = ndimage.distance_transform_edt(~dilated,return_indices=True)
@@ -4059,7 +4707,7 @@ def mpfb_ordered_six_view_voxel_fill(glb, images, config):
             'grazing_front_spill_candidates':int(spill.sum()),'measured_join_texels':int(measured.sum()),'protected_direct_atlas_equal':True,
             'feathered_donor_overlap_samples':overlap_count,
             'donor_overlap_method':'smooth_linear_rgb_v2' if feather else 'disabled',
-            'shoulder_material_guard':material_report,
+            'shoulder_material_guard':material_report,'exposed_skin_joins':exposed_report,
             'original_front_kept':int((covered&~original_green&~spill).sum()),
             'remaining_uncovered':stats['uncovered']-repaired,'donor_tone_texels':tone_texels,
             'views':[{'name':'front','mode':'direct frontal RGB preserved; only the marked grazing spill can be corrected' if spill.any() else 'approved RGB texels locked byte-for-byte'}]+

@@ -13,6 +13,12 @@ paint/preview is Stage 9 (ID 28); albedo extraction is Stage 4 (ID 65).
 The Stage 9 Harmonizer is a controlled trial; Projection Blender is not connected.
 The remaining master graphs cover the separate creation and asset workflows.
 
+Stage 9 on the active A-pose route now excludes the neutral shoulder artifact from
+the final albedo and smooths the leg paint handoff using nearby, same-limb skin
+colour. On the matched 00027 comparison the local review scored 8.2/10. Mesh
+geometry, UVs, normals, metallic/roughness, and both eye charts are unchanged.
+This is not a chest-paint or web-size fix.
+
 ## Stage 5 body fitting (ID 26)
 
 The browser preview includes fit markers and manual Chest lift, Upper chest depth and Ribcage lift. The active graph fits Cup size and Breast firmness jointly before local alignment and rejects candidates that worsen the upper slope. A clothed image is not a precise anatomical calibration. Slider previews are drafts; Apply writes the mesh through ComfyUI.

@@ -150,10 +150,12 @@ class CharacterStudioReferencePaint:
                 upper_key='surface/upper_chest_depth_mm'
                 lift=weights.pop(lift_key,0.)
                 upper=weights.pop(upper_key,0.)
+                round_key='surface/chest_roundness_mm'
+                rounding=weights.pop(round_key,0.)
                 rib_key='surface/ribcage_lift_mm'
                 ribs=weights.pop(rib_key,0.)
                 chest_enabled=config.get('chest_profile_alignment')=='rigid_core_v1'
-                if not chest_enabled and (lift or upper or ribs):
+                if not chest_enabled and (lift or upper or ribs or rounding):
                     raise ValueError('Chest alignment is not enabled in this graph.')
                 project=Path(mpfb_native_project or editor['template']).resolve()
                 projects=Path(editor['character_root']).resolve()
@@ -318,12 +320,15 @@ class CharacterStudioReferencePaint:
                                 sources.append('Chest only: equal-weight mirror-aligned left/right contours; original images unchanged')
 
 
+                # Keep T-pose and explicit Blender edit behavior unchanged. For the
+                # recognized A-pose, pose the native armature before mesh registration.
+                a_pose_angle=paint_core.mpfb_a_pose_reference(reference) if not auto and not mpfb_native_project else None
                 raw,native_report=paint_core.mpfb_load_native_body(
                     raw,project,editor['template'],editor['blender'],body_profile=weights,
-                    native_catalog=controls,auto_measurements=measured)
+                    native_catalog=controls,auto_measurements=measured,a_pose_angle=a_pose_angle)
                 profile_receipt=native_report['body_profile']
                 raw,fit_stats=paint_core.mpfb_automatic_width_fit(raw,reference,config['camera'],
-                    preserve_native_shape=True,qwen_aligned_front=True)
+                    preserve_native_shape=True,qwen_aligned_front=True,a_pose_angle=a_pose_angle)
                 fit_stats['width_fit_status']='native_only'
                 profile_receipt.update(operation='auto' if auto else 'manual',
                     registration=fit_stats['uniform_scale'], placement_offset=fit_stats['offset_world'],
@@ -391,8 +396,8 @@ class CharacterStudioReferencePaint:
                 if chest_enabled:
                     masks=(_image_array(mpfb_depth_left_mask),_image_array(mpfb_depth_right_mask)) if auto else None
                     raw,chest=paint_core.mpfb_chest_alignment(original,raw,0. if auto else lift,
-                        0. if auto else upper,masks,rib_mm=0. if auto else ribs)
-                    for key,name in ((lift_key,'lift_mm'),(upper_key,'upper_depth_mm'),(rib_key,'ribcage_lift_mm')):
+                        0. if auto else upper,masks,rib_mm=0. if auto else ribs,round_mm=0. if auto else rounding)
+                    for key,name in ((round_key,'roundness_mm'),(lift_key,'lift_mm'),(upper_key,'upper_depth_mm'),(rib_key,'ribcage_lift_mm')):
                         for state in ('default','before'):profile_receipt[state][key]={'value':0.}
                         profile_receipt['applied'][key]={'value':chest[name]}
                     profile_receipt['chest_alignment']=chest
